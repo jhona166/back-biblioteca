@@ -53,7 +53,7 @@ public class SubjectRepositoryImpl implements ISubjectRepository {
         return query.getResultList();
     }
 
-    
+
     @Override
     public List<Subject> buscarPorNombre(String nombre) {
         TypedQuery<Subject> query = entityManager.createQuery(
@@ -75,4 +75,6 @@ public class SubjectRepositoryImpl implements ISubjectRepository {
         List<Subject> resultados = query.getResultList();
         return resultados.isEmpty() ? null : resultados.get(0);
     }
+
+
 }
