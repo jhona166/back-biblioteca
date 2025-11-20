@@ -16,8 +16,12 @@ public class History {
     @SequenceGenerator(name="seq_history",sequenceName ="seq_history", allocationSize = 1)
     @Column(name="his_id")
     private Integer id;
-    @Column(name = "his_resource_id")
-    private Integer resource_id;
+    @ManyToOne
+    @JoinColumn(name="his_resource_id")
+    private Resource resource;
+
+
+
     @Column(name = "his_query_text", columnDefinition = "TEXT")
     private String query_text;
     @Column(name = "his_accion", length = 50)
@@ -33,7 +37,6 @@ public class History {
     public History(Integer id, Integer resource_id, String query_text,
                    String accion, Integer rating, LocalDateTime created_at) {
         this.id = id;
-        this.resource_id = resource_id;
         this.query_text = query_text;
         this.accion = accion;
         this.rating = rating;
@@ -74,19 +77,20 @@ public class History {
         this.query_text = query_text;
     }
 
-    public Integer getResource_id() {
-        return resource_id;
-    }
-
-    public void setResource_id(Integer resource_id) {
-        this.resource_id = resource_id;
-    }
-
     public Integer getId() {
         return id;
     }
 
     public void setId(Integer id) {
         this.id = id;
+    }
+
+
+    public Resource getResource() {
+        return resource;
+    }
+
+    public void setResource(Resource resource) {
+        this.resource = resource;
     }
 }

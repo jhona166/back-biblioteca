@@ -12,8 +12,14 @@ public class Topic {
     @Column(name="tem_id")
     private Integer id;
 
-    @Column(name="tem_subject_id")
-    private Integer subject_id;
+
+
+    @ManyToOne
+    @JoinColumn(name="tem_subject_id")
+    private  Subject subject;
+
+    //@Column(name="tem_subject_id")
+    //private Integer subject_id;
 
     @Column(name= "tem_nombre", nullable = false, length = 100)
     private String nombre;
@@ -22,12 +28,15 @@ public class Topic {
     @Column(name="tem_palabras_clave", length = 255)
     private String palabras_clave;
 
+
+
+
     //Constructores
 
-    public Topic(Integer id, Integer subject_id, String nombre,
+    public Topic(Integer id, String nombre,
                  String descripcion, String palabras_clave) {
         this.id = id;
-        this.subject_id = subject_id;
+
         this.nombre = nombre;
         this.descripcion = descripcion;
         this.palabras_clave = palabras_clave;
@@ -39,13 +48,7 @@ public class Topic {
 
     //Setters and Getters
 
-    public Integer getSubject_id() {
-        return subject_id;
-    }
 
-    public void setSubject_id(Integer subject_id) {
-        this.subject_id = subject_id;
-    }
 
     public Integer getId() {
         return id;
@@ -80,4 +83,12 @@ public class Topic {
     }
 
 
+
+    public Subject getSubject() {
+        return subject;
+    }
+
+    public void setSubject(Subject subject) {
+        this.subject = subject;
+    }
 }
