@@ -20,6 +20,9 @@ repositories {
 }
 
 dependencies {
+    //Spring Web -> Necesario para los controladores REST
+    implementation("org.springframework.boot:spring-boot-starter-web")
+
     testImplementation(platform("org.junit:junit-bom:5.10.0"))
     testImplementation("org.junit.jupiter:junit-jupiter")
     // JPA: ORM con Hibernate/JPA
@@ -27,6 +30,7 @@ dependencies {
 
     // Driver PostgreSQL (runtime)
     runtimeOnly("org.postgresql:postgresql")
+
 
 }
 
