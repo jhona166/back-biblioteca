@@ -1,5 +1,6 @@
 package org.example.service;
 
+import org.example.dto.OpenAlexPaperDto;
 import org.example.repository.IResourcesRepository;
 import org.example.repository.modelo.Resource;
 import org.springframework.stereotype.Service;
@@ -55,6 +56,46 @@ public class OpenAlexImportService {
         return results;
     }
 
+
+    // ============================
+    // Construir DTOs para las tarjetas del frontend
+    // ============================
+    public List<OpenAlexPaperDto> obtenerCardsFiltradas(String query) {
+
+        List<Map<String, Object>> results = obtenerResultadosFiltrados(query);
+        List<OpenAlexPaperDto> cards = new ArrayList<>();
+
+        for (Map<String, Object> work : results) {
+
+            String title = (String) work.getOrDefault("display_name", work.get("title"));
+
+            Integer year = null;
+            Object yearObj = work.get("publication_year");
+            if (yearObj instanceof Number n) {
+                year = n.intValue();
+            }
+
+            String doi = null;
+            Object doiObj = work.get("doi");
+            if (doiObj instanceof String s) {
+                doi = s;
+            }
+
+            String landing = null;
+            String pdf = null;
+            Object primaryLocationObj = work.get("primary_location");
+            if (primaryLocationObj instanceof Map<?, ?> loc) {
+                Object landingObj = loc.get("landing_page_url");
+                Object pdfObj = loc.get("pdf_url");
+                if (landingObj instanceof String s) landing = s;
+                if (pdfObj instanceof String s) pdf = s;
+            }
+
+            cards.add(new OpenAlexPaperDto(title, year, doi, landing, pdf));
+        }
+
+        return cards;
+    }
 
 
     // **Es sujeto a eliminación posterior **//

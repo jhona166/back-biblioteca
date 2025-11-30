@@ -1,5 +1,6 @@
 package org.example.controler;
 
+import org.example.dto.OpenAlexPaperDto;
 import org.example.repository.modelo.Resource;
 import org.example.service.OpenAlexImportService;
 import org.springframework.web.bind.annotation.*;
@@ -52,6 +53,11 @@ public class OpenAlexController {
             @RequestParam Integer creadorPor
     ) {
         return openAlexImportService.importarDesdeOpenAlex(q, subjectId, topicId, nivel, creadorPor);
+    }
+
+    @GetMapping("/cards")
+    public List<OpenAlexPaperDto> verCardsFiltradas(@RequestParam String q) {
+        return openAlexImportService.obtenerCardsFiltradas(q);
     }
 
 }
