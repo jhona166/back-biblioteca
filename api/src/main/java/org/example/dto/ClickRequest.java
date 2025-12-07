@@ -4,7 +4,7 @@ public class ClickRequest {
     private Integer usuarioId;
     private Integer recursoId;
     private String query;
-    private Integer relevancia;
+    private Integer relevancia;// 1,2,3 según la importancia del click
 
     public Integer getUsuarioId() { return usuarioId; }
     public void setUsuarioId(Integer usuarioId) { this.usuarioId = usuarioId; }

@@ -21,41 +21,56 @@ public class OpenAlexImportService {
     // Solo Ingeniería (fields/22) y Ciencia de Materiales (fields/25)
     private static final String FIELD_FILTER = "primary_topic.field.id:fields/25|fields/22";
 
-
-
     private final IResourcesRepository resourcesRepository;
 
     public OpenAlexImportService(IResourcesRepository resourcesRepository) {
         this.resourcesRepository = resourcesRepository;
     }
 
+    // ============================
+    // Helper: construye URL codificando bien "search" pero dejando el filter intacto
+    // ============================
+    private String buildUrlWithFilter(String query, int perPage) {
+        String base = UriComponentsBuilder.fromHttpUrl(BASE_URL)
+                .queryParam("search", query)
+                .queryParam("per_page", perPage)
+                .build()
+                .encode()
+                .toUriString();
 
+        // Añadimos el filtro sin codificar el '|'
+        return base + "&filter=" + FIELD_FILTER;
+    }
 
-    //Prueba inicial
-    // GET /api/openalex/raw?q=nanotechnology
+    // ============================
+    // 0) BÚSQUEDA FILTRADA (para cards del frontend)
+    // ============================
     public List<Map<String, Object>> obtenerResultadosFiltrados(String query) {
 
-        // Construimos la URL "a mano", igual que en el navegador:
-        String url = BASE_URL
-                + "?search=" + query
-                + "&filter=" + FIELD_FILTER
-                + "&per_page=20";
-
+        String url = buildUrlWithFilter(query, 20);
         System.out.println("URL OpenAlex FILTRADO = " + url);
 
-        Map<String, Object> respuesta = restTemplate.getForObject(url, Map.class);
+        Map<String, Object> respuesta;
+        try {
+            respuesta = restTemplate.getForObject(url, Map.class);
+        } catch (Exception e) {
+            System.out.println("Error llamando a OpenAlex (FILTRADO): " + e.getMessage());
+            e.printStackTrace();
+            return List.of(); // no botamos 500, devolvemos lista vacía
+        }
+
         if (respuesta == null || !respuesta.containsKey("results")) {
-            System.out.println("respuesta nula o sin 'results'");
+            System.out.println("respuesta nula o sin 'results' (FILTRADO)");
             return List.of();
         }
 
+        @SuppressWarnings("unchecked")
         List<Map<String, Object>> results =
                 (List<Map<String, Object>>) respuesta.get("results");
 
         System.out.println("FILTRADO results.size() = " + results.size());
         return results;
     }
-
 
     // ============================
     // Construir DTOs para las tarjetas del frontend
@@ -97,21 +112,35 @@ public class OpenAlexImportService {
         return cards;
     }
 
-
-    // **Es sujeto a eliminación posterior **//
-    // SOLO PARA PROBAR: trae los "results" de OpenAlex SIN filtro de field
+    // ============================
+    // SOLO PARA PROBAR: sin filtro de field
+    // ============================
     public List<Map<String, Object>> obtenerResultadosCrudosSimple(String query) {
 
-        String url = BASE_URL + "?search=" + query + "&per_page=20";
+        String url = UriComponentsBuilder.fromHttpUrl(BASE_URL)
+                .queryParam("search", query)
+                .queryParam("per_page", 20)
+                .build()
+                .encode()
+                .toUriString();
 
         System.out.println("URL OpenAlex SIMPLE = " + url);
 
-        Map<String, Object> respuesta = restTemplate.getForObject(url, Map.class);
-        if (respuesta == null || !respuesta.containsKey("results")) {
-            System.out.println("respuesta nula o sin 'results'");
+        Map<String, Object> respuesta;
+        try {
+            respuesta = restTemplate.getForObject(url, Map.class);
+        } catch (Exception e) {
+            System.out.println("Error llamando a OpenAlex (SIMPLE): " + e.getMessage());
+            e.printStackTrace();
             return List.of();
         }
 
+        if (respuesta == null || !respuesta.containsKey("results")) {
+            System.out.println("respuesta nula o sin 'results' (SIMPLE)");
+            return List.of();
+        }
+
+        @SuppressWarnings("unchecked")
         List<Map<String, Object>> results =
                 (List<Map<String, Object>>) respuesta.get("results");
 
@@ -119,26 +148,29 @@ public class OpenAlexImportService {
         return results;
     }
 
-
-
     // ============================
-    // 1) NUEVO: obtener SOLO "results"
+    // 1) RAW con filtro (reutilizable)
     // ============================
     public List<Map<String, Object>> obtenerResultadosCrudos(String query) {
-        String url = UriComponentsBuilder.fromHttpUrl(BASE_URL)
-                .queryParam("search", query)
-                .queryParam("filter", FIELD_FILTER)
-                .queryParam("per_page", 20)
-                .toUriString();
 
+        String url = buildUrlWithFilter(query, 20);
         System.out.println("URL OpenAlex RAW = " + url);
 
-        Map<String, Object> respuesta = restTemplate.getForObject(url, Map.class);
-        if (respuesta == null || !respuesta.containsKey("results")) {
-            System.out.println("respuesta nula o sin 'results'");
+        Map<String, Object> respuesta;
+        try {
+            respuesta = restTemplate.getForObject(url, Map.class);
+        } catch (Exception e) {
+            System.out.println("Error llamando a OpenAlex (RAW): " + e.getMessage());
+            e.printStackTrace();
             return List.of();
         }
 
+        if (respuesta == null || !respuesta.containsKey("results")) {
+            System.out.println("respuesta nula o sin 'results' (RAW)");
+            return List.of();
+        }
+
+        @SuppressWarnings("unchecked")
         List<Map<String, Object>> results =
                 (List<Map<String, Object>>) respuesta.get("results");
 
@@ -147,7 +179,7 @@ public class OpenAlexImportService {
     }
 
     // ============================
-    // 2) Tu método de importación a Resource (como lo tenías)
+    // 2) Importar a Resource usando los RAW filtrados
     // ============================
     public List<Resource> importarDesdeOpenAlex(String query,
                                                 Integer subjectId,
@@ -155,24 +187,12 @@ public class OpenAlexImportService {
                                                 String nivel,
                                                 Integer creadorPor) {
 
-        String url = UriComponentsBuilder.fromHttpUrl(BASE_URL)
-                .queryParam("search", query)
-                .queryParam("filter", FIELD_FILTER)
-                .queryParam("per_page", 20)
-                .toUriString();
+        List<Map<String, Object>> results = obtenerResultadosCrudos(query);
 
-        System.out.println("URL OpenAlex = " + url);
-
-        Map<String, Object> respuesta = restTemplate.getForObject(url, Map.class);
-        if (respuesta == null || !respuesta.containsKey("results")) {
-            System.out.println("respuesta nula o sin 'results'");
+        if (results.isEmpty()) {
+            System.out.println("No hay resultados para importar desde OpenAlex.");
             return List.of();
         }
-
-        List<Map<String, Object>> results =
-                (List<Map<String, Object>>) respuesta.get("results");
-
-        System.out.println("results.size() = " + results.size());
 
         List<Resource> recursosGuardados = new ArrayList<>();
 
