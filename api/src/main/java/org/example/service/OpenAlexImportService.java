@@ -28,26 +28,17 @@ public class OpenAlexImportService {
     }
 
     // ============================
-    // Helper: construye URL codificando bien "search" pero dejando el filter intacto
-    // ============================
-    private String buildUrlWithFilter(String query, int perPage) {
-        String base = UriComponentsBuilder.fromHttpUrl(BASE_URL)
-                .queryParam("search", query)
-                .queryParam("per_page", perPage)
-                .build()
-                .encode()
-                .toUriString();
-
-        // Añadimos el filtro sin codificar el '|'
-        return base + "&filter=" + FIELD_FILTER;
-    }
-
-    // ============================
     // 0) BÚSQUEDA FILTRADA (para cards del frontend)
+    // GET /api/openalex/raw?q=nanotechnology
     // ============================
     public List<Map<String, Object>> obtenerResultadosFiltrados(String query) {
 
-        String url = buildUrlWithFilter(query, 20);
+        String url = UriComponentsBuilder.fromHttpUrl(BASE_URL)
+                .queryParam("search", query)
+                .queryParam("filter", FIELD_FILTER)
+                .queryParam("per_page", 20)
+                .toUriString();
+
         System.out.println("URL OpenAlex FILTRADO = " + url);
 
         Map<String, Object> respuesta;
@@ -112,16 +103,13 @@ public class OpenAlexImportService {
         return cards;
     }
 
-    // ============================
-    // SOLO PARA PROBAR: sin filtro de field
-    // ============================
+    // **Es sujeto a eliminación posterior **//
+    // SOLO PARA PROBAR: trae los "results" de OpenAlex SIN filtro de field
     public List<Map<String, Object>> obtenerResultadosCrudosSimple(String query) {
 
         String url = UriComponentsBuilder.fromHttpUrl(BASE_URL)
                 .queryParam("search", query)
                 .queryParam("per_page", 20)
-                .build()
-                .encode()
                 .toUriString();
 
         System.out.println("URL OpenAlex SIMPLE = " + url);
@@ -153,7 +141,12 @@ public class OpenAlexImportService {
     // ============================
     public List<Map<String, Object>> obtenerResultadosCrudos(String query) {
 
-        String url = buildUrlWithFilter(query, 20);
+        String url = UriComponentsBuilder.fromHttpUrl(BASE_URL)
+                .queryParam("search", query)
+                .queryParam("filter", FIELD_FILTER)
+                .queryParam("per_page", 20)
+                .toUriString();
+
         System.out.println("URL OpenAlex RAW = " + url);
 
         Map<String, Object> respuesta;
@@ -187,6 +180,7 @@ public class OpenAlexImportService {
                                                 String nivel,
                                                 Integer creadorPor) {
 
+        // Reutilizamos la llamada cruda con filtro
         List<Map<String, Object>> results = obtenerResultadosCrudos(query);
 
         if (results.isEmpty()) {

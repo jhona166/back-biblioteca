@@ -19,45 +19,37 @@ public class OpenAlexController {
         this.openAlexImportService = openAlexImportService;
     }
 
-    // GET /api/openalex/raw?q=nanotechnology
+
+    //1) RESULTADOS FILTRADOS (conceptos del pensum + año)
+
     @GetMapping("/raw")
-    public List<Map<String, Object>> verResultadosFiltrados(@RequestParam String q) {
+    public List<Map<String, Object>> verResultadosFiltrados(
+            @RequestParam("q") String q
+    ) {
         return openAlexImportService.obtenerResultadosFiltrados(q);
     }
 
-    //** Busca todo lo que encuentre**//
-    //** Analizar por la parte de Matematica de los primeros semestres **//
-    // GET /api/openalex/raw-simple?q=nanotechnology
-    @GetMapping("/raw-simple")
-    public List<Map<String, Object>> verResultadosCrudosSimple(@RequestParam String q) {
-        return openAlexImportService.obtenerResultadosCrudosSimple(q);
-    }
 
-
-/*
-    // 1) NUEVO: ver directamente el arreglo "results" de OpenAlex
-    //    Ej: GET /api/openalex/raw?q=nanotechnology
-    @GetMapping("/raw")
-    public List<Map<String, Object>> verResultadosCrudos(@RequestParam String q) {
-        return openAlexImportService.obtenerResultadosCrudos(q);
-    }
-*/
-    // 2) El import que ya tenías (guarda en BD como Resource)
-    //    Ej: GET /api/openalex/import?...
-    @GetMapping("/import")
-    public List<Resource> importarDesdeOpenAlex(
-            @RequestParam String q,
-            @RequestParam Integer subjectId,
-            @RequestParam Integer topicId,
-            @RequestParam String nivel,
-            @RequestParam Integer creadorPor
-    ) {
-        return openAlexImportService.importarDesdeOpenAlex(q, subjectId, topicId, nivel, creadorPor);
-    }
-
+    // 2) CARDS PARA EL FRONTEND
+    // ============================================================
     @GetMapping("/cards")
-    public List<OpenAlexPaperDto> verCardsFiltradas(@RequestParam String q) {
+    public List<OpenAlexPaperDto> verCardsFiltradas(
+            @RequestParam("q") String q
+    ) {
         return openAlexImportService.obtenerCardsFiltradas(q);
     }
 
+
+    // 3) IMPORTAR RESULTADOS A LA BASE DE DATOS
+
+    @GetMapping("/import")
+    public List<Resource> importarDesdeOpenAlex(
+            @RequestParam("q") String q,
+            @RequestParam("subjectId") Integer subjectId,
+            @RequestParam("topicId") Integer topicId,
+            @RequestParam("nivel") String nivel,
+            @RequestParam("creadorPor") Integer creadorPor
+    ) {
+        return openAlexImportService.importarDesdeOpenAlex(q, subjectId, topicId, nivel, creadorPor);
+    }
 }

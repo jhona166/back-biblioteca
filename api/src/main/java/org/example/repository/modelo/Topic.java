@@ -7,10 +7,10 @@ import jakarta.persistence.*;
 @Table(name="temas")
 public class Topic {
     @Id
-    @GeneratedValue(generator = "seq_tema",strategy=GenerationType.SEQUENCE)
-    @SequenceGenerator(name="seq_tema",sequenceName ="seq_tema", allocationSize = 1)
-    @Column(name="tem_id")
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
+    @Column(name = "tem_id")
     private Integer id;
+
 
 
 

@@ -8,7 +8,7 @@ import java.util.Map;
 
 @Service
 public class OpenAlexService {
-
+/*
     private final RestTemplate restTemplate = new RestTemplate();
     private final String BASE_URL = "https://api.openalex.org/works";
 
@@ -25,5 +25,7 @@ public class OpenAlexService {
 
         return restTemplate.getForObject(url, Map.class);
     }
+
+ */
 }
 
