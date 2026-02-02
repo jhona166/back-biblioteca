@@ -409,8 +409,9 @@ INSERT INTO asignaturas (asig_id, asig_codigo, asig_descripcion, asig_nivel, asi
 VALUES
     (
         30,
-        'S5M06',
-        ARRAY[
+        'S5M06',+
+
+            ?ARRAY[
             'Identifica tipos, composiciones y propiedades físicas de polímeros y biopolímeros.',
             'Desarrolla análisis de laboratorio y simulación en dinámica de redes poliméricas.',
             'Aplica conocimientos sobre biopolímeros, bioresinas y materiales biodegradables.'
