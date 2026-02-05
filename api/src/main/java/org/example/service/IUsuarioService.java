@@ -19,4 +19,11 @@ public interface IUsuarioService {
     public List<User> buscarPorNombre(String nombre);
 
     public List<User> buscarPorRol(String rol);
+
+    // Validar por correo (registro / login)
+    User buscarPorCorreo(String correo);
+
+    // Login real (correo + contraseña)
+    User login(String correo, String contrasenia);
+
 }

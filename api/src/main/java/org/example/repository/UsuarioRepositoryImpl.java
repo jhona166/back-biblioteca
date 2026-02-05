@@ -34,7 +34,9 @@ public class UsuarioRepositoryImpl implements IUsuarioRepository {
     @Override
     public void eliminar(Integer id) {
         User u = buscarPorId(id);
-        entityManager.remove(u);
+        if (u != null) {
+            entityManager.remove(u);
+        }
     }
 
     @Override
@@ -56,11 +58,36 @@ public class UsuarioRepositoryImpl implements IUsuarioRepository {
     @Override
     public List<User> buscarPorRol(String rol) {
         TypedQuery<User> query = entityManager.createQuery(
-                "SELECT u FROM User u WHERE u.rol = :rol",
+                "SELECT u FROM User u WHERE UPPER(u.rol) = UPPER(:rol)",
                 User.class);
         query.setParameter("rol", rol);
         return query.getResultList();
     }
 
+    // ===================== ✅ NUEVO: LOGIN ===================== //
 
+    @Override
+    public User buscarPorCorreo(String correo) {
+        TypedQuery<User> query = entityManager.createQuery(
+                "SELECT u FROM User u WHERE LOWER(u.correo) = LOWER(:correo)",
+                User.class
+        );
+        query.setParameter("correo", correo);
+
+        List<User> res = query.getResultList();
+        return res.isEmpty() ? null : res.get(0);
+    }
+
+    @Override
+    public User buscarPorCorreoYContrasenia(String correo, String contrasenia) {
+        TypedQuery<User> query = entityManager.createQuery(
+                "SELECT u FROM User u WHERE LOWER(u.correo) = LOWER(:correo) AND u.contrasenia = :contrasenia",
+                User.class
+        );
+        query.setParameter("correo", correo);
+        query.setParameter("contrasenia", contrasenia);
+
+        List<User> res = query.getResultList();
+        return res.isEmpty() ? null : res.get(0);
+    }
 }

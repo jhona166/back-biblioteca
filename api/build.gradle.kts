@@ -31,6 +31,17 @@ dependencies {
     // Driver PostgreSQL (runtime)
     runtimeOnly("org.postgresql:postgresql")
 
+    //Para actualizaciones de base de datos
+    implementation("org.springframework.boot:spring-boot-starter-data-jpa")
+    runtimeOnly("org.postgresql:postgresql:42.7.4")
+
+
+    implementation("org.springframework.boot:spring-boot-starter-web")
+    implementation("org.springframework.boot:spring-boot-starter-data-jpa")
+
+    // ✅ NECESARIO PARA WebClient
+    implementation("org.springframework.boot:spring-boot-starter-webflux")
+
 
 }
 

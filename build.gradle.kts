@@ -18,6 +18,9 @@ dependencies {
 
     // JPA: ORM con Hibernate/JPA
     implementation("org.springframework.boot:spring-boot-starter-data-jpa")
+
+
+
 }
 
 tasks.test {

@@ -1,19 +1,22 @@
 package org.example.repository;
 
 import org.example.repository.modelo.User;
-
 import java.util.List;
 
 public interface IUsuarioRepository {
-    public User buscarPorId(Integer id);
-    public void insertar(User user);
-    public void actualizar(User user);
-    public void eliminar(Integer id);
 
-    public List<User> buscarTodos();
+    User buscarPorId(Integer id);
+    void insertar(User user);
+    void actualizar(User user);
+    void eliminar(Integer id);
 
-    public List<User> buscarPorNombre(String nombre);
-     public List<User> buscarPorRol(String rol);
+    List<User> buscarTodos();
+    List<User> buscarPorNombre(String nombre);
+    List<User> buscarPorRol(String rol);
 
-
+    // Login
+    User buscarPorCorreo(String correo);
+    User buscarPorCorreoYContrasenia(String correo, String contrasenia);
 }
+
+
