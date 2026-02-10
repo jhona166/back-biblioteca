@@ -28,6 +28,4 @@ public class HistoryController {
         return ResponseEntity.ok().build();
     }
 
-    // DTO del body
-   //Es posible que el DTO vaya en este mismo archivo pero con static
 }

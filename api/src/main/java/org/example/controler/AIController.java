@@ -18,7 +18,7 @@ public class AIController {
     @PostMapping("/generate")
     public ResponseEntity<?> generate(@RequestBody GenerateRequest req) {
         String prompt = req.getPrompt() == null ? "" : req.getPrompt();
-        String model  = req.getModel();
+        String model = req.getModel();
 
         if (prompt.isBlank()) {
             return ResponseEntity.badRequest().body("prompt es requerido");
@@ -28,7 +28,7 @@ public class AIController {
         return ResponseEntity.ok(new GenerateResponse(out));
     }
 
-    // ===== DTOs =====
+    // DTOs para la solicitud y respuesta
     public static class GenerateRequest {
         private String prompt;
         private String model;

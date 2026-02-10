@@ -1,10 +1,10 @@
 package org.example.controler;
 
 import org.example.dto.OpenAlexPaperDto;
-import org.example.repository.modelo.Resource;
 import org.example.service.OpenAlexImportService;
 import org.springframework.web.bind.annotation.*;
 
+import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 
@@ -19,45 +19,50 @@ public class OpenAlexController {
         this.openAlexImportService = openAlexImportService;
     }
 
-    // GET /api/openalex/raw?q=nanotechnology
-    @GetMapping("/raw")
-    public List<Map<String, Object>> verResultadosFiltrados(@RequestParam String q) {
-        return openAlexImportService.obtenerResultadosFiltrados(q);
-    }
-
-    //** Busca todo lo que encuentre**//
-    //** Analizar por la parte de Matematica de los primeros semestres **//
-    // GET /api/openalex/raw-simple?q=nanotechnology
-    @GetMapping("/raw-simple")
-    public List<Map<String, Object>> verResultadosCrudosSimple(@RequestParam String q) {
-        return openAlexImportService.obtenerResultadosCrudosSimple(q);
-    }
-
-
-/*
-    // 1) NUEVO: ver directamente el arreglo "results" de OpenAlex
-    //    Ej: GET /api/openalex/raw?q=nanotechnology
-    @GetMapping("/raw")
-    public List<Map<String, Object>> verResultadosCrudos(@RequestParam String q) {
-        return openAlexImportService.obtenerResultadosCrudos(q);
-    }
-*/
-    // 2) El import que ya tenías (guarda en BD como Resource)
-    //    Ej: GET /api/openalex/import?...
-    @GetMapping("/import")
-    public List<Resource> importarDesdeOpenAlex(
+    /**
+     * ✅ CARGAR MÁS: 20 en 20, hasta 100 (máximo 5 páginas)
+     * GET /api/openalex/cards-paged?q=materials&page=1
+     */
+    @GetMapping("/cards-paged")
+    public Map<String, Object> verCardsPaginadas(
             @RequestParam String q,
-            @RequestParam Integer subjectId,
-            @RequestParam Integer topicId,
-            @RequestParam String nivel,
-            @RequestParam Integer creadorPor
+            @RequestParam(defaultValue = "1") int page
     ) {
-        return openAlexImportService.importarDesdeOpenAlex(q, subjectId, topicId, nivel, creadorPor);
-    }
+        int perPage = 20;
 
-    @GetMapping("/cards")
-    public List<OpenAlexPaperDto> verCardsFiltradas(@RequestParam String q) {
-        return openAlexImportService.obtenerCardsFiltradas(q);
-    }
+        if (page < 1) page = 1;
 
+        int maxPages = 5; // 20 * 5 = 100
+        if (page > maxPages) page = maxPages;
+
+        Map<String, Object> raw = openAlexImportService.obtenerRespuestaOpenAlex(q, perPage, page);
+
+        @SuppressWarnings("unchecked")
+        List<Map<String, Object>> results =
+                (List<Map<String, Object>>) raw.getOrDefault("results", List.of());
+
+        List<OpenAlexPaperDto> items =
+                openAlexImportService.construirCardsDesdeResults(results);
+
+        long total = openAlexImportService.obtenerTotal(raw);
+
+        // ✅ cap total a 100 (tu requerimiento)
+        long cappedTotal = (total > 0) ? Math.min(total, 100) : 100;
+
+        // ✅ regla simple para "hay siguiente"
+        boolean hasNext = page < maxPages && items.size() == perPage;
+        if (total > 0) {
+            hasNext = (page * (long) perPage) < cappedTotal;
+        }
+
+        Map<String, Object> resp = new HashMap<>();
+        resp.put("items", items);
+        resp.put("page", page);
+        resp.put("perPage", perPage);
+        resp.put("total", cappedTotal);
+        resp.put("hasNext", hasNext);
+        resp.put("maxPages", maxPages);
+
+        return resp;
+    }
 }

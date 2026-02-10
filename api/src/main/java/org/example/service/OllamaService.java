@@ -27,9 +27,10 @@ public class OllamaService {
 
     public OllamaService(WebClient.Builder builder) {
         this.ollamaClient = builder
-                .baseUrl("http://localhost:11434") // o usa baseUrl abajo si prefieres
+                .baseUrl("http://localhost:11434")  // Dirección de Ollama
                 .build();
     }
+
     /**
      * Genera texto con Ollama usando /api/generate (stream:false)
      */
@@ -58,8 +59,7 @@ public class OllamaService {
                         cr.bodyToMono(String.class).defaultIfEmpty("")
                                 .flatMap(msg -> reactor.core.publisher.Mono.error(
                                         new RuntimeException("Ollama error " + cr.statusCode() + ": " + msg)
-                                ))
-                )
+                                )))
                 .bodyToMono(String.class)
                 .timeout(Duration.ofSeconds(timeoutSeconds))
                 .retryWhen(Retry.backoff(2, Duration.ofMillis(300)))
