@@ -26,6 +26,7 @@ public class IntelligentSearchController {
             @RequestParam(required = false) String nivel,
             @RequestParam(required = false) String tipo,
             @RequestParam(required = false) Integer usuarioId
+
     ) {
         return intelligentSearchService.buscarInteligente(q, subjectId, topicId, nivel, tipo, usuarioId);
     }

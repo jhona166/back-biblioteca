@@ -16,13 +16,27 @@ public class History {
     @Column(name = "his_usuario_id", nullable = false)
     private Integer usuarioId;
 
-    @Column(name = "his_recurso_id", nullable = false)
+    // ✅ Debe ser nullable en BD y aquí
+    @Column(name = "his_recurso_id", nullable = true)
     private Integer recursoId;
 
+    // ====== EXTERNOS (OPENALEX) ======
+    @Column(name = "his_external_source", length = 30)
+    private String externalSource; // "OPENALEX"
+
+    @Column(name = "his_external_title", length = 500)
+    private String externalTitle;
+
+    @Column(name = "his_external_url", length = 1000)
+    private String externalUrl;
+
+    @Column(name = "his_year")
+    private Integer year;
+
+    // ====== metadata común ======
     @Column(name = "his_query", length = 255)
     private String query;
 
-    // recompensa simple 1–5 (para RL)
     @Column(name = "his_relevancia")
     private Integer relevancia;
 
@@ -34,8 +48,7 @@ public class History {
         this.clickedAt = LocalDateTime.now();
     }
 
-    // getters y setters…
-
+    // ===== getters & setters =====
     public Integer getId() { return id; }
     public void setId(Integer id) { this.id = id; }
 
@@ -45,6 +58,18 @@ public class History {
     public Integer getRecursoId() { return recursoId; }
     public void setRecursoId(Integer recursoId) { this.recursoId = recursoId; }
 
+    public String getExternalSource() { return externalSource; }
+    public void setExternalSource(String externalSource) { this.externalSource = externalSource; }
+
+    public String getExternalTitle() { return externalTitle; }
+    public void setExternalTitle(String externalTitle) { this.externalTitle = externalTitle; }
+
+    public String getExternalUrl() { return externalUrl; }
+    public void setExternalUrl(String externalUrl) { this.externalUrl = externalUrl; }
+
+    public Integer getYear() { return year; }
+    public void setYear(Integer year) { this.year = year; }
+
     public String getQuery() { return query; }
     public void setQuery(String query) { this.query = query; }
 
@@ -53,4 +78,8 @@ public class History {
 
     public LocalDateTime getClickedAt() { return clickedAt; }
     public void setClickedAt(LocalDateTime clickedAt) { this.clickedAt = clickedAt; }
+
+    // Alias por compatibilidad
+    public LocalDateTime getCreatedAt() { return clickedAt; }
+    public void setCreatedAt(LocalDateTime t) { this.clickedAt = t; }
 }

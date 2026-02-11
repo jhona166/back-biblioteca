@@ -2,10 +2,9 @@ package org.example.repository;
 
 import jakarta.persistence.EntityManager;
 import jakarta.persistence.PersistenceContext;
-import jakarta.persistence.TypedQuery;
+import jakarta.transaction.Transactional;
 import org.example.repository.modelo.History;
 import org.springframework.stereotype.Repository;
-import org.springframework.transaction.annotation.Transactional;
 
 import java.util.List;
 
@@ -14,35 +13,63 @@ import java.util.List;
 public class HistoryRepositoryImpl implements IHistoryRepository {
 
     @PersistenceContext
-    private EntityManager entityManager;
+    private EntityManager em;
 
     @Override
     public void insertar(History history) {
-        entityManager.persist(history);
+        em.persist(history);
     }
 
     @Override
     public List<History> buscarPorUsuario(Integer usuarioId) {
-        String jpql = "SELECT h FROM History h WHERE h.usuarioId = :usuarioId ORDER BY h.clickedAt DESC";
-        TypedQuery<History> query = entityManager.createQuery(jpql, History.class);
-        query.setParameter("usuarioId", usuarioId);
-        return query.getResultList();
+        return em.createQuery(
+                        "SELECT h FROM History h WHERE h.usuarioId = :u ORDER BY h.clickedAt DESC",
+                        History.class
+                )
+                .setParameter("u", usuarioId)
+                .getResultList();
+    }
+
+    @Override
+    public List<History> buscarPorUsuarioPaginado(Integer usuarioId, int offset, int limit) {
+        return em.createQuery(
+                        "SELECT h FROM History h WHERE h.usuarioId = :u ORDER BY h.clickedAt DESC",
+                        History.class
+                )
+                .setParameter("u", usuarioId)
+                .setFirstResult(Math.max(offset, 0))
+                .setMaxResults(Math.max(limit, 1))
+                .getResultList();
+    }
+
+    @Override
+    public Long contarPorUsuario(Integer usuarioId) {
+        return em.createQuery(
+                        "SELECT COUNT(h) FROM History h WHERE h.usuarioId = :u",
+                        Long.class
+                )
+                .setParameter("u", usuarioId)
+                .getSingleResult();
     }
 
     @Override
     public Long contarPorRecurso(Integer recursoId) {
-        String jpql = "SELECT COUNT(h) FROM History h WHERE h.recursoId = :recursoId";
-        TypedQuery<Long> query = entityManager.createQuery(jpql, Long.class);
-        query.setParameter("recursoId", recursoId);
-        return query.getSingleResult();
+        return em.createQuery(
+                        "SELECT COUNT(h) FROM History h WHERE h.recursoId = :r",
+                        Long.class
+                )
+                .setParameter("r", recursoId)
+                .getSingleResult();
     }
 
     @Override
     public Long contarPorUsuarioYRecurso(Integer usuarioId, Integer recursoId) {
-        String jpql = "SELECT COUNT(h) FROM History h WHERE h.usuarioId = :usuarioId AND h.recursoId = :recursoId";
-        TypedQuery<Long> query = entityManager.createQuery(jpql, Long.class);
-        query.setParameter("usuarioId", usuarioId);
-        query.setParameter("recursoId", recursoId);
-        return query.getSingleResult();
+        return em.createQuery(
+                        "SELECT COUNT(h) FROM History h WHERE h.usuarioId = :u AND h.recursoId = :r",
+                        Long.class
+                )
+                .setParameter("u", usuarioId)
+                .setParameter("r", recursoId)
+                .getSingleResult();
     }
 }

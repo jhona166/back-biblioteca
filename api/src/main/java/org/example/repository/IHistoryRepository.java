@@ -1,15 +1,19 @@
 package org.example.repository;
-
 import org.example.repository.modelo.History;
+
 import java.util.List;
 
 public interface IHistoryRepository {
 
-    public void insertar(History history);
+    void insertar(History history);
 
-    public List<History> buscarPorUsuario(Integer usuarioId);
+    List<History> buscarPorUsuario(Integer usuarioId);
 
-    public Long contarPorRecurso(Integer recursoId);
+    List<History> buscarPorUsuarioPaginado(Integer usuarioId, int offset, int limit);
 
-    public Long contarPorUsuarioYRecurso(Integer usuarioId, Integer recursoId);
+    Long contarPorUsuario(Integer usuarioId);
+
+    Long contarPorRecurso(Integer recursoId);
+
+    Long contarPorUsuarioYRecurso(Integer usuarioId, Integer recursoId);
 }

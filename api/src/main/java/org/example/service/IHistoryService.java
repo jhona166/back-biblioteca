@@ -1,8 +1,10 @@
 package org.example.service;
 
+import org.example.dto.ClickRequest;
+import org.example.dto.HistoryPageDto;
+
 public interface IHistoryService {
-    public void registrarClick(Integer usuarioId,
-                        Integer recursoId,
-                        String query,
-                        Integer relevancia); // 1–5, puede ser null
+
+    void registrarClick(ClickRequest request);
+    HistoryPageDto listarPorUsuario(Integer usuarioId, Integer page, Integer size);
 }
