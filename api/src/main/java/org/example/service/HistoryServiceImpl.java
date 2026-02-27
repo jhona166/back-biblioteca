@@ -30,24 +30,39 @@ public class HistoryServiceImpl implements IHistoryService {
         History h = new History();
         h.setUsuarioId(request.getUsuarioId());
         h.setQuery(request.getQuery());
-        h.setRelevancia(request.getRelevancia());
+
+        Integer reward = request.getRelevancia() != null ? request.getRelevancia() : 1;
 
         if ("OPENALEX".equalsIgnoreCase(request.getFuente())) {
-            // ✅ EXTERNO
+
             h.setExternalSource("OPENALEX");
             h.setExternalTitle(request.getTitulo());
             h.setExternalUrl(request.getUrl());
             h.setYear(request.getYear());
-            h.setRecursoId(null);
+
+            // 🔥 contar cuántas veces ya abrió este mismo URL
+            Long veces = historyRepository.contarPorUsuarioYUrl(
+                    request.getUsuarioId(),
+                    request.getUrl()
+            );
+
+            if (veces != null && veces >= 1) reward = 4;
+            if (veces != null && veces >= 3) reward = 5;
+
         } else {
-            // ✅ INTERNO
+
             h.setRecursoId(request.getRecursoId());
-            h.setExternalSource(null);
-            h.setExternalTitle(null);
-            h.setExternalUrl(null);
-            h.setYear(null);
+
+            Long veces = historyRepository.contarPorUsuarioYRecurso(
+                    request.getUsuarioId(),
+                    request.getRecursoId()
+            );
+
+            if (veces != null && veces >= 1) reward = 4;
+            if (veces != null && veces >= 3) reward = 5;
         }
 
+        h.setRelevancia(reward);
         historyRepository.insertar(h);
     }
 
@@ -68,24 +83,32 @@ public class HistoryServiceImpl implements IHistoryService {
         for (History h : historyList) {
 
             HistoryItemDto dto = new HistoryItemDto();
-            dto.setFecha(h.getClickedAt());
+            dto.setFecha(h.getClickedAt()); // ✅ usa clickedAt
 
             if (h.getRecursoId() != null) {
-                // ✅ INTERNO
+                // INTERNO
                 Resource r = resourcesRepository.buscarPorId(h.getRecursoId());
+
                 if (r != null) {
                     dto.setTitulo(r.getTitulo());
                     dto.setTipo(r.getTipo());
                     dto.setNivel(r.getNivel());
                     dto.setAnio(r.getAnio());
-                    dto.setUrl(r.getUrl_archivo());
+
+                    // ✅ CAMBIO CLAVE: getter correcto (camelCase)
+                    String url = r.getUrlArchivo();
+                    dto.setUrl((url == null || url.isBlank()) ? "Sin archivo" : url);
+
                     dto.setFuente("INTERNO");
                 } else {
-                    dto.setTitulo("Recurso no disponible (ID " + h.getRecursoId() + ")");
+                    // fallback si eliminaron el recurso
+                    dto.setTitulo("(Recurso eliminado)");
                     dto.setFuente("INTERNO");
+                    dto.setUrl("Sin archivo");
                 }
+
             } else {
-                // ✅ OPENALEX
+                // OPENALEX
                 dto.setTitulo(h.getExternalTitle());
                 dto.setAnio(h.getYear());
                 dto.setUrl(h.getExternalUrl());

@@ -1,6 +1,6 @@
 package org.example.dto;
 
-public class UseResourceRequest {
+public class UserResourceRequest {
     private Integer usuarioId;
     private Integer recursoId;     // si es recurso interno
     private String semestreId;     // "PRIMERO", "SEGUNDO"... o "SEMESTRE 1" como tú uses

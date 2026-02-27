@@ -1,7 +1,12 @@
 package org.example.controler;
 
+import jakarta.servlet.http.HttpServletRequest;
 import org.example.repository.modelo.Resource;
+import org.example.security.AuthContext;
+import org.example.security.AuthUser;
 import org.example.service.IntelligentSearchService;
+import org.springframework.http.HttpStatus;
+import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
@@ -17,17 +22,31 @@ public class IntelligentSearchController {
         this.intelligentSearchService = intelligentSearchService;
     }
 
-    // GET /api/busqueda/inteligente?q=...&subjectId=...&topicId=...&nivel=...&tipo=PAPER&usuarioId=1
+    private AuthUser auth(HttpServletRequest req) {
+        return (AuthUser) req.getAttribute(AuthContext.REQ_ATTR_USER);
+    }
+
     @GetMapping("/inteligente")
-    public List<Resource> buscarInteligente(
+    public ResponseEntity<?> buscarInteligente(
             @RequestParam(required = false) String q,
             @RequestParam(required = false) Integer subjectId,
             @RequestParam(required = false) Integer topicId,
             @RequestParam(required = false) String nivel,
             @RequestParam(required = false) String tipo,
-            @RequestParam(required = false) Integer usuarioId
-
+            @RequestParam(required = false) Integer usuarioId,
+            HttpServletRequest req
     ) {
-        return intelligentSearchService.buscarInteligente(q, subjectId, topicId, nivel, tipo, usuarioId);
+        AuthUser au = auth(req);
+        if (au == null) return ResponseEntity.status(401).body("No autorizado");
+
+        Integer targetId = au.esProfesorOAdmin() ? usuarioId : au.id();
+
+        // si estudiante intenta mandar otro usuarioId
+        if (!au.esProfesorOAdmin() && usuarioId != null && !au.id().equals(usuarioId)) {
+            return ResponseEntity.status(HttpStatus.FORBIDDEN).body("No permitido");
+        }
+
+        List<Resource> res = intelligentSearchService.buscarInteligente(q, subjectId, topicId, nivel, tipo, targetId);
+        return ResponseEntity.ok(res);
     }
 }

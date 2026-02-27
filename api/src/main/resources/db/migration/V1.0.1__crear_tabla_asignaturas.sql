@@ -405,17 +405,286 @@ VALUES
         'Sistemas Inteligentes en Materiales'
     );
 
+
 INSERT INTO asignaturas (asig_id, asig_codigo, asig_descripcion, asig_nivel, asig_nombre)
 VALUES
     (
         30,
-        'S5M06',+
-
-            ?ARRAY[
-            'Identifica tipos, composiciones y propiedades físicas de polímeros y biopolímeros.',
-            'Desarrolla análisis de laboratorio y simulación en dinámica de redes poliméricas.',
-            'Aplica conocimientos sobre biopolímeros, bioresinas y materiales biodegradables.'
+        'S5M06',
+        ARRAY[
+            'Identifica los diferentes tipos, composiciones y propiedades físicas de polímeros y biopolímeros.',
+            'Desarrolla resolución de casos prácticos realizados en laboratorio y en simuladores.',
+            'Aplica conocimientos sobre biopolímeros, bioresinas, bioplásticos y biodegradabilidad en el análisis de materiales.'
             ],
         'Quinto',
         'Ingeniería de Polímeros y Biopolímeros'
     );
+
+-- =========================
+-- SEXTO SEMESTRE
+-- =========================
+
+INSERT INTO asignaturas (asig_id, asig_codigo, asig_descripcion, asig_nivel, asig_nombre)
+VALUES
+    (
+        31,
+        'S6M01',
+        ARRAY[
+            'Comprende los aspectos teóricos de la interacción del campo electromagnético con la materia en casos simples y complejos.',
+            'Identifica propiedades eléctricas relevantes de los materiales a diferentes frecuencias.',
+            'Resuelve fenómenos eléctricos no lineales en la materia y analiza modelos equivalentes (MRLC) y casos especiales.'
+            ],
+        'Sexto',
+        'Propiedades Eléctricas de Materiales'
+    );
+
+INSERT INTO asignaturas (asig_id, asig_codigo, asig_descripcion, asig_nivel, asig_nombre)
+VALUES
+    (
+        32,
+        'S6M02',
+        ARRAY[
+            'Adquiere destrezas en procesos de síntesis y transformación de materiales reciclables.',
+            'Construye procesos de medición de durabilidad, degradación y ciclos de vida.',
+            'Conoce normativas asociadas al reciclado, vida útil y mecanismos de sostenibilidad aplicados a materiales.'
+            ],
+        'Sexto',
+        'Materiales Reciclables y Sostenibilidad'
+    );
+
+INSERT INTO asignaturas (asig_id, asig_codigo, asig_descripcion, asig_nivel, asig_nombre)
+VALUES
+    (
+        33,
+        'S6M03',
+        ARRAY[
+            'Interpreta la teoría de cristales en procesos de difusión, solidificación y crecimiento.',
+            'Identifica propiedades cristalinas complejas y su relación con grupos de transformación.',
+            'Modela materiales cuasicristalinos y nuevos materiales considerando estructuras y propiedades.'
+            ],
+        'Sexto',
+        'Materiales Cristalinos'
+    );
+
+INSERT INTO asignaturas (asig_id, asig_codigo, asig_descripcion, asig_nivel, asig_nombre)
+VALUES
+    (
+        34,
+        'S6M04',
+        ARRAY[
+            'Modela propiedades de los materiales usando métricas estadísticas y enfoques bayesianos.',
+            'Analiza fenómenos de transporte de energía, momentum, carga, calor, iones y fonones.',
+            'Generaliza fenómenos termodinámicos aplicando teoría del transporte a sistemas materiales.'
+            ],
+        'Sexto',
+        'Física Estadística'
+    );
+
+INSERT INTO asignaturas (asig_id, asig_codigo, asig_descripcion, asig_nivel, asig_nombre)
+VALUES
+    (
+        35,
+        'S6M05',
+        ARRAY[
+            'Desarrolla modelos físico-matemáticos para comprender el comportamiento del estado sólido.',
+            'Modela estructuras cristalinas y amorfas para estudiar propiedades físicas de los sólidos.',
+            'Aplica técnicas para el análisis de propiedades electrónicas y dieléctricas en sólidos.'
+            ],
+        'Sexto',
+        'Estado Sólido'
+    );
+
+-- =========================
+-- SÉPTIMO SEMESTRE
+-- =========================
+
+INSERT INTO asignaturas (asig_id, asig_codigo, asig_descripcion, asig_nivel, asig_nombre)
+VALUES
+    (
+        36,
+        'S7M01',
+        ARRAY[
+            'Identifica normas requeridas para seleccionar materiales en diseño y en distintos procesos.',
+            'Aplica métodos y procesos para el diseño y selección de materiales según propiedades, usos y economía.',
+            'Utiliza criterios de sustitución, mantenimiento y apoyo de aprendizaje automático en decisiones de diseño.'
+            ],
+        'Septimo',
+        'Diseño y Selección de Materiales'
+    );
+
+INSERT INTO asignaturas (asig_id, asig_codigo, asig_descripcion, asig_nivel, asig_nombre)
+VALUES
+    (
+        37,
+        'S7M02',
+        ARRAY[
+            'Comprende el uso y diseño de materiales cerámicos según necesidades y propiedades de aplicación.',
+            'Analiza propiedades físicas, químicas y térmicas de cerámicos en condiciones normales y extremas.',
+            'Desarrolla competencias en procesos de manufactura de materiales cerámicos y aplicaciones tecnológicas.'
+            ],
+        'Septimo',
+        'Ingeniería de Materiales Cerámicos'
+    );
+
+INSERT INTO asignaturas (asig_id, asig_codigo, asig_descripcion, asig_nivel, asig_nombre)
+VALUES
+    (
+        38,
+        'S7M03',
+        ARRAY[
+            'Aplica técnicas de aprendizaje automático para analizar propiedades eléctricas, ópticas, magnéticas, térmicas y mecánicas.',
+            'Desarrolla habilidades para predicción de propiedades en materiales complejos e híbridos usando modelos informados por física.',
+            'Integra enfoques generativos y aprendizaje de parámetros a partir de matrices y modelos de materiales.'
+            ],
+        'Septimo',
+        'Predicción Inteligente de Propiedades de los Materiales'
+    );
+
+INSERT INTO asignaturas (asig_id, asig_codigo, asig_descripcion, asig_nivel, asig_nombre)
+VALUES
+    (
+        39,
+        'S7M04',
+        ARRAY[
+            'Reconoce y analiza propiedades en aleaciones metálicas, polímeros y semiconductores especiales.',
+            'Desarrolla destrezas en materiales con memoria, inteligentes, piezoeléctricos, autogenerativos y autoreparables.',
+            'Evalúa aplicaciones en celdas de combustión, electrolitos y sistemas avanzados, incluyendo metamateriales.'
+            ],
+        'Septimo',
+        'Materiales Nuevos y sus Aplicaciones'
+    );
+
+INSERT INTO asignaturas (asig_id, asig_codigo, asig_descripcion, asig_nivel, asig_nombre)
+VALUES
+    (
+        40,
+        'S7M05',
+        ARRAY[
+            'Analiza el entorno cultural, social, económico y político del país en relación con problemas comunitarios.',
+            'Aplica metodologías y liderazgo para proponer soluciones desde la Ingeniería de Materiales.',
+            'Elabora evidencias e informe del proyecto de servicio comunitario con impacto social.'
+            ],
+        'Septimo',
+        'Prácticas de Servicio Comunitario'
+    );
+
+-- =========================
+-- OCTAVO SEMESTRE
+-- =========================
+
+INSERT INTO asignaturas (asig_id, asig_codigo, asig_descripcion, asig_nivel, asig_nombre)
+VALUES
+    (
+        41,
+        'S8M01',
+        ARRAY[
+            'Adquiere destrezas en procesos de construcción, ensamblado, fundición y procesamiento de materiales.',
+            'Relaciona procesos de construcción con conceptos de ciberproducción física.',
+            'Analiza posibilidades de escalamiento desde laboratorio hasta industrialización.'
+            ],
+        'Octavo',
+        'Procesos de Construcción de Materiales y Escalamiento'
+    );
+
+INSERT INTO asignaturas (asig_id, asig_codigo, asig_descripcion, asig_nivel, asig_nombre)
+VALUES
+    (
+        42,
+        'S8M02',
+        ARRAY[
+            'Desarrolla tecnologías de aprendizaje automático para predecir propiedades difíciles en materiales naturales y artificiales.',
+            'Analiza y mejora propiedades de materiales nuevos, híbridos, inteligentes o topológicos.',
+            'Aplica enfoques de descubrimiento de propiedades en electrodos, electrolitos y materiales avanzados.'
+            ],
+        'Octavo',
+        'Materiales Artificiales'
+    );
+
+INSERT INTO asignaturas (asig_id, asig_codigo, asig_descripcion, asig_nivel, asig_nombre)
+VALUES
+    (
+        43,
+        'S8M03',
+        ARRAY[
+            'Identifica y reconoce materiales a nivel nanométrico y sus estructuras según propiedades mecánico-cuánticas y fisicoquímicas.',
+            'Analiza fabricación, caracterización y propiedades mecánicas, eléctricas, térmicas y químicas de nanoestructuras.',
+            'Evalúa aplicaciones de nanomateriales en superficies, tribología, medicina y escalabilidad.'
+            ],
+        'Octavo',
+        'Nanomateriales y Nanoestructuras'
+    );
+
+INSERT INTO asignaturas (asig_id, asig_codigo, asig_descripcion, asig_nivel, asig_nombre)
+VALUES
+    (
+        44,
+        'S8M04',
+        ARRAY[
+            'Identifica modelos de procesos productivos aplicados en las industrias.',
+            'Analiza productividad e indicadores para medir la gestión de procesos.',
+            'Formula criterios de evaluación y gestión de proyectos para la toma de decisiones.'
+            ],
+        'Octavo',
+        'Proyectos Industriales'
+    );
+
+INSERT INTO asignaturas (asig_id, asig_codigo, asig_descripcion, asig_nivel, asig_nombre)
+VALUES
+    (
+        45,
+        'S8M05',
+        ARRAY[
+            'Aplica conocimientos adquiridos en la carrera dentro de una empresa pública o privada.',
+            'Adquiere experiencia laboral y comprensión de entornos sociales en un contexto profesional real.',
+            'Elabora un informe de pasantía como evidencia formal de la práctica laboral.'
+            ],
+        'Octavo',
+        'Prácticas Laborales'
+    );
+
+-- =========================
+-- NOVENO SEMESTRE
+-- =========================
+
+INSERT INTO asignaturas (asig_id, asig_codigo, asig_descripcion, asig_nivel, asig_nombre)
+VALUES
+    (
+        46,
+        'S9M01',
+        ARRAY[
+            'Aplica diagramas de fases binarios y ternarios en el diseño y análisis de metales y aleaciones.',
+            'Predice propiedades de materiales mediante modificación de aleaciones y condiciones de construcción.',
+            'Analiza superaleaciones y metales ultraligeros considerando estructura y propiedades.'
+            ],
+        'Noveno',
+        'Ingeniería de Metales y Aleaciones'
+    );
+
+INSERT INTO asignaturas (asig_id, asig_codigo, asig_descripcion, asig_nivel, asig_nombre)
+VALUES
+    (
+        47,
+        'S9M02',
+        ARRAY[
+            'Desarrolla competencias para combinar materiales y matrices según propiedades y aplicaciones específicas.',
+            'Diseña materiales compuestos considerando matrices, refuerzos y criterios de desempeño.',
+            'Propone diseño de aleaciones y compuestos con propiedades eléctricas, magnéticas, térmicas y mecánicas para nuevas aplicaciones.'
+            ],
+        'Noveno',
+        'Materiales Compuestos y Avanzados'
+    );
+
+INSERT INTO asignaturas (asig_id, asig_codigo, asig_descripcion, asig_nivel, asig_nombre)
+VALUES
+    (
+        48,
+        'S9M03',
+        ARRAY[
+            'Integra los conocimientos adquiridos para desarrollar un trabajo de investigación o propuesta tecnológica.',
+            'Elabora un documento formal con título, justificación, objetivos, marco teórico, metodología y cronograma.',
+            'Sustenta resultados y bibliografía como parte del proceso de titulación o examen complexivo.'
+            ],
+        'Noveno',
+        'Trabajo de Titulación'
+    );
+

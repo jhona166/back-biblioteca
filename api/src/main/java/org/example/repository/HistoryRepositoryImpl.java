@@ -72,4 +72,85 @@ public class HistoryRepositoryImpl implements IHistoryRepository {
                 .setParameter("r", recursoId)
                 .getSingleResult();
     }
+
+    // =========================
+    // ✅ NUEVO: agregados RL
+    // =========================
+
+    @Override
+    public List<Object[]> aggInternosUsuario(Integer usuarioId, int limit) {
+        return em.createQuery(
+                        "SELECT h.recursoId, AVG(COALESCE(h.relevancia, 1)), COUNT(h) " +
+                                "FROM History h " +
+                                "WHERE h.usuarioId = :u AND h.recursoId IS NOT NULL " +
+                                "GROUP BY h.recursoId " +
+                                "ORDER BY AVG(COALESCE(h.relevancia, 1)) DESC, COUNT(h) DESC",
+                        Object[].class
+                )
+                .setParameter("u", usuarioId)
+                .setMaxResults(Math.max(limit, 1))
+                .getResultList();
+    }
+
+    @Override
+    public List<Object[]> aggExternosUsuario(Integer usuarioId, int limit) {
+        return em.createQuery(
+                        "SELECT h.externalUrl, h.externalTitle, h.year, AVG(COALESCE(h.relevancia, 1)), COUNT(h) " +
+                                "FROM History h " +
+                                "WHERE h.usuarioId = :u AND h.recursoId IS NULL AND h.externalUrl IS NOT NULL " +
+                                "GROUP BY h.externalUrl, h.externalTitle, h.year " +
+                                "ORDER BY AVG(COALESCE(h.relevancia, 1)) DESC, COUNT(h) DESC",
+                        Object[].class
+                )
+                .setParameter("u", usuarioId)
+                .setMaxResults(Math.max(limit, 1))
+                .getResultList();
+    }
+
+    @Override
+    public List<Object[]> aggInternosGlobal(int limit) {
+        return em.createQuery(
+                        "SELECT h.recursoId, AVG(COALESCE(h.relevancia, 1)), COUNT(h) " +
+                                "FROM History h " +
+                                "WHERE h.recursoId IS NOT NULL " +
+                                "GROUP BY h.recursoId " +
+                                "ORDER BY COUNT(h) DESC, AVG(COALESCE(h.relevancia, 1)) DESC",
+                        Object[].class
+                )
+                .setMaxResults(Math.max(limit, 1))
+                .getResultList();
+    }
+
+    @Override
+    public List<Object[]> aggExternosGlobal(int limit) {
+        return em.createQuery(
+                        "SELECT h.externalUrl, h.externalTitle, h.year, AVG(COALESCE(h.relevancia, 1)), COUNT(h) " +
+                                "FROM History h " +
+                                "WHERE h.recursoId IS NULL AND h.externalUrl IS NOT NULL " +
+                                "GROUP BY h.externalUrl, h.externalTitle, h.year " +
+                                "ORDER BY COUNT(h) DESC, AVG(COALESCE(h.relevancia, 1)) DESC",
+                        Object[].class
+                )
+                .setMaxResults(Math.max(limit, 1))
+                .getResultList();
+    }
+
+
+
+    //Cuando el usuario abre:
+    //1 vez reward 2
+    //2 vez reward 4
+    //3 vez reward 5
+
+    @Override
+    public Long contarPorUsuarioYUrl(Integer usuarioId, String url) {
+        return em.createQuery(
+                        "SELECT COUNT(h) FROM History h WHERE h.usuarioId = :u AND h.externalUrl = :url",
+                        Long.class
+                )
+                .setParameter("u", usuarioId)
+                .setParameter("url", url)
+                .getSingleResult();
+    }
+
 }

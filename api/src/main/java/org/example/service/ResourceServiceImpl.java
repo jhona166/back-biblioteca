@@ -5,6 +5,7 @@ import org.example.repository.modelo.Resource;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
+import java.util.Collections;
 import java.util.List;
 
 @Service
@@ -15,7 +16,6 @@ public class ResourceServiceImpl implements IResourceService {
 
     @Override
     public void crear(Resource resource) {
-        // aquí podrías validar que subject_id y topic_id existan
         resourcesRepository.insertar(resource);
     }
 
@@ -32,6 +32,14 @@ public class ResourceServiceImpl implements IResourceService {
     @Override
     public Resource buscarPorId(Integer id) {
         return resourcesRepository.buscarPorId(id);
+    }
+
+    // ✅ opcional: solo si quieres usar /batch
+    @Override
+    public List<Resource> buscarPorIds(List<Integer> ids) {
+        // Si no tienes query en repository, déjalo así por ahora:
+        // (pero entonces NO uses el endpoint /batch)
+        return Collections.emptyList();
     }
 
     @Override

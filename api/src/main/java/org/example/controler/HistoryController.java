@@ -1,8 +1,12 @@
 package org.example.controler;
 
+import jakarta.servlet.http.HttpServletRequest;
 import org.example.dto.ClickRequest;
 import org.example.dto.HistoryPageDto;
+import org.example.security.AuthContext;
+import org.example.security.AuthUser;
 import org.example.service.IHistoryService;
+import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
@@ -17,40 +21,56 @@ public class HistoryController {
         this.historyService = historyService;
     }
 
-    // ✅ registra click (interno u OpenAlex)
-    @PostMapping("/click")
-    public ResponseEntity<Void> registrarClick(@RequestBody ClickRequest request) {
+    private AuthUser auth(HttpServletRequest req) {
+        return (AuthUser) req.getAttribute(AuthContext.REQ_ATTR_USER);
+    }
 
-        // ✅ Normaliza fuente (si viene null)
+    private boolean puedeAcceder(AuthUser au, Integer usuarioId) {
+        return au != null && (au.esProfesorOAdmin() || au.id().equals(usuarioId));
+    }
+
+    @PostMapping("/click")
+    public ResponseEntity<?> registrarClick(@RequestBody ClickRequest request, HttpServletRequest req) {
+        AuthUser au = auth(req);
+        if (au == null) return ResponseEntity.status(401).body("No autorizado");
+
+        // si no viene usuarioId, lo tomo de sesión
+        if (request.getUsuarioId() == null) request.setUsuarioId(au.id());
+
+        if (!puedeAcceder(au, request.getUsuarioId())) {
+            return ResponseEntity.status(HttpStatus.FORBIDDEN).body("No permitido");
+        }
+
         if (request.getFuente() == null || request.getFuente().isBlank()) {
             request.setFuente("INTERNO");
         }
 
-        // ✅ Validación mínima para evitar inserts rotos
         if ("OPENALEX".equalsIgnoreCase(request.getFuente())) {
-            if (request.getUrl() == null || request.getUrl().isBlank()) {
-                return ResponseEntity.badRequest().build();
-            }
-            if (request.getTitulo() == null || request.getTitulo().isBlank()) {
-                return ResponseEntity.badRequest().build();
-            }
+            if (request.getUrl() == null || request.getUrl().isBlank()) return ResponseEntity.badRequest().build();
+            if (request.getTitulo() == null || request.getTitulo().isBlank()) return ResponseEntity.badRequest().build();
         } else {
-            if (request.getRecursoId() == null) {
-                return ResponseEntity.badRequest().build();
-            }
+            if (request.getRecursoId() == null) return ResponseEntity.badRequest().build();
         }
 
         historyService.registrarClick(request);
         return ResponseEntity.ok().build();
     }
 
-    // ✅ listar paginado por usuario
     @GetMapping("/usuario/{usuarioId}")
-    public ResponseEntity<HistoryPageDto> listarPorUsuario(
+    public ResponseEntity<?> listarPorUsuario(
             @PathVariable Integer usuarioId,
             @RequestParam(required = false) Integer page,
-            @RequestParam(required = false) Integer size
+            @RequestParam(required = false) Integer size,
+            HttpServletRequest req
     ) {
-        return ResponseEntity.ok(historyService.listarPorUsuario(usuarioId, page, size));
+        AuthUser au = auth(req);
+        if (au == null) return ResponseEntity.status(401).body("No autorizado");
+
+        if (!puedeAcceder(au, usuarioId)) {
+            return ResponseEntity.status(HttpStatus.FORBIDDEN).body("No permitido");
+        }
+
+        HistoryPageDto dto = historyService.listarPorUsuario(usuarioId, page, size);
+        return ResponseEntity.ok(dto);
     }
 }

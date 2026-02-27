@@ -1,6 +1,10 @@
 package org.example.controler;
 
+import jakarta.servlet.http.HttpServletRequest;
 import org.example.repository.modelo.User;
+import org.example.security.AuthContext;
+import org.example.security.AuthTokenService;
+import org.example.security.AuthUser;
 import org.example.service.IUsuarioService;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
@@ -14,99 +18,119 @@ import java.util.List;
 public class UserController {
 
     private final IUsuarioService usuarioService;
+    private final AuthTokenService tokenService;
 
-    public UserController(IUsuarioService usuarioService) {
+    public UserController(IUsuarioService usuarioService, AuthTokenService tokenService) {
         this.usuarioService = usuarioService;
+        this.tokenService = tokenService;
     }
 
-    // LISTAR TODOS
+    private AuthUser auth(HttpServletRequest req) {
+        return (AuthUser) req.getAttribute(AuthContext.REQ_ATTR_USER);
+    }
+
+    private boolean esProfesorOAdmin(AuthUser u) {
+        return u != null && u.esProfesorOAdmin();
+    }
+
+    // LISTAR TODOS (solo profesor/admin)
     @GetMapping
-    public List<User> listarTodos() {
-        return usuarioService.buscarTodos();
+    public ResponseEntity<?> listarTodos(HttpServletRequest req) {
+        AuthUser au = auth(req);
+        if (!esProfesorOAdmin(au)) return ResponseEntity.status(HttpStatus.FORBIDDEN).body("No permitido");
+
+        List<User> list = usuarioService.buscarTodos();
+        list.forEach(u -> u.setContrasenia(null));
+        return ResponseEntity.ok(list);
     }
 
-    // BUSCAR POR ID
+    // BUSCAR POR ID (estudiante solo su perfil)
     @GetMapping("/{id}")
-    public ResponseEntity<User> buscarPorId(@PathVariable Integer id) {
+    public ResponseEntity<?> buscarPorId(@PathVariable Integer id, HttpServletRequest req) {
+        AuthUser au = auth(req);
+        if (au == null) return ResponseEntity.status(401).body("No autorizado");
+
+        if (!esProfesorOAdmin(au) && !au.id().equals(id)) {
+            return ResponseEntity.status(HttpStatus.FORBIDDEN).body("No permitido");
+        }
+
         User u = usuarioService.buscarPorId(id);
         if (u == null) return ResponseEntity.notFound().build();
 
-        // ✅ no devolver contraseña
         u.setContrasenia(null);
         return ResponseEntity.ok(u);
     }
 
-    // BUSCAR POR NOMBRE
+    // BUSCAR POR NOMBRE (solo profesor/admin)
     @GetMapping("/por-nombre")
-    public List<User> buscarPorNombre(@RequestParam String nombre) {
+    public ResponseEntity<?> buscarPorNombre(@RequestParam String nombre, HttpServletRequest req) {
+        AuthUser au = auth(req);
+        if (!esProfesorOAdmin(au)) return ResponseEntity.status(HttpStatus.FORBIDDEN).body("No permitido");
+
         List<User> list = usuarioService.buscarPorNombre(nombre);
         list.forEach(u -> u.setContrasenia(null));
-        return list;
+        return ResponseEntity.ok(list);
     }
 
-    // BUSCAR POR ROL
+    // BUSCAR POR ROL (solo profesor/admin)
     @GetMapping("/por-rol")
-    public List<User> buscarPorRol(@RequestParam String rol) {
+    public ResponseEntity<?> buscarPorRol(@RequestParam String rol, HttpServletRequest req) {
+        AuthUser au = auth(req);
+        if (!esProfesorOAdmin(au)) return ResponseEntity.status(HttpStatus.FORBIDDEN).body("No permitido");
+
         List<User> list = usuarioService.buscarPorRol(rol);
         list.forEach(u -> u.setContrasenia(null));
-        return list;
+        return ResponseEntity.ok(list);
     }
 
-    // ✅ LOGIN REAL (VALIDA EN BD)
-    // POST /api/usuarios/login
-    // body: { "correo": "...", "contrasenia": "..." }
+    // ✅ LOGIN REAL
     @PostMapping("/login")
     public ResponseEntity<?> login(@RequestBody LoginRequest req) {
-
-        // Permite compatibilidad si el frontend manda "password"
         String contrasenia = req.getContrasenia();
         if ((contrasenia == null || contrasenia.isBlank()) && req.getPassword() != null) {
             contrasenia = req.getPassword();
         }
 
         User u = usuarioService.login(req.getCorreo(), contrasenia);
-
         if (u == null) {
             return ResponseEntity.status(HttpStatus.UNAUTHORIZED).body("Credenciales inválidas");
         }
 
-        // ✅ no devolver contraseña
         u.setContrasenia(null);
 
-        // Opción A (recomendada con tu front actual si guardas data.user):
-        return ResponseEntity.ok(new LoginResponse(u));
-
-        // Opción B (si quieres devolver el usuario directo):
-        // return ResponseEntity.ok(u);
+        String token = tokenService.issueToken(u);
+        return ResponseEntity.ok(new LoginResponse(token, u));
     }
 
-    // CREAR USUARIO
+    // CREAR USUARIO (registro público)
     @PostMapping
     public ResponseEntity<User> crear(@RequestBody User user) {
         usuarioService.crear(user);
-
-        // ✅ no devolver contraseña
         user.setContrasenia(null);
         return ResponseEntity.ok(user);
     }
 
-    // ACTUALIZAR USUARIO
+    // ACTUALIZAR (solo profesor/admin)
     @PutMapping("/{id}")
-    public ResponseEntity<User> actualizar(@PathVariable Integer id, @RequestBody User user) {
+    public ResponseEntity<?> actualizar(@PathVariable Integer id, @RequestBody User user, HttpServletRequest req) {
+        AuthUser au = auth(req);
+        if (!esProfesorOAdmin(au)) return ResponseEntity.status(HttpStatus.FORBIDDEN).body("No permitido");
+
         User existente = usuarioService.buscarPorId(id);
         if (existente == null) return ResponseEntity.notFound().build();
 
         user.setId(id);
         usuarioService.actualizar(user);
-
-        // ✅ no devolver contraseña
         user.setContrasenia(null);
         return ResponseEntity.ok(user);
     }
 
-    // ELIMINAR USUARIO
+    // ELIMINAR (solo profesor/admin)
     @DeleteMapping("/{id}")
-    public ResponseEntity<Void> eliminar(@PathVariable Integer id) {
+    public ResponseEntity<?> eliminar(@PathVariable Integer id, HttpServletRequest req) {
+        AuthUser au = auth(req);
+        if (!esProfesorOAdmin(au)) return ResponseEntity.status(HttpStatus.FORBIDDEN).body("No permitido");
+
         User existente = usuarioService.buscarPorId(id);
         if (existente == null) return ResponseEntity.notFound().build();
 
@@ -114,14 +138,10 @@ public class UserController {
         return ResponseEntity.noContent().build();
     }
 
-    // ✅ DTOs internos
+    // DTOs
     public static class LoginRequest {
         private String correo;
-
-        // acepta el nombre correcto
         private String contrasenia;
-
-        // acepta el nombre alterno por si el front manda "password"
         private String password;
 
         public String getCorreo() { return correo; }
@@ -135,9 +155,16 @@ public class UserController {
     }
 
     public static class LoginResponse {
+        private String token;
         private User user;
 
-        public LoginResponse(User user) { this.user = user; }
+        public LoginResponse(String token, User user) {
+            this.token = token;
+            this.user = user;
+        }
+
+        public String getToken() { return token; }
+        public void setToken(String token) { this.token = token; }
 
         public User getUser() { return user; }
         public void setUser(User user) { this.user = user; }
