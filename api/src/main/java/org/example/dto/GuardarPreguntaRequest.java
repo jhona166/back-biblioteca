@@ -1,0 +1,30 @@
+package org.example.dto;
+
+public class GuardarPreguntaRequest {
+
+    private String tema;
+    private String nivel;
+    private String tipo;
+    private String enunciado;
+
+    private Integer areaId;
+    private Integer espId;
+
+    public String getTema() { return tema; }
+    public void setTema(String tema) { this.tema = tema; }
+
+    public String getNivel() { return nivel; }
+    public void setNivel(String nivel) { this.nivel = nivel; }
+
+    public String getTipo() { return tipo; }
+    public void setTipo(String tipo) { this.tipo = tipo; }
+
+    public String getEnunciado() { return enunciado; }
+    public void setEnunciado(String enunciado) { this.enunciado = enunciado; }
+
+    public Integer getAreaId() { return areaId; }
+    public void setAreaId(Integer areaId) { this.areaId = areaId; }
+
+    public Integer getEspId() { return espId; }
+    public void setEspId(Integer espId) { this.espId = espId; }
+}
