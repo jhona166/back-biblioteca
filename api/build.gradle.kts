@@ -4,6 +4,8 @@ plugins {
     id("io.spring.dependency-management") version "1.1.7"
 }
 
+group = "org.example"
+version = "1.0-SNAPSHOT"
 
 java {
     toolchain {
@@ -11,38 +13,28 @@ java {
     }
 }
 
-
-group = "org.example"
-version = "1.0-SNAPSHOT"
-
 repositories {
     mavenCentral()
 }
 
 dependencies {
-    //Spring Web -> Necesario para los controladores REST
+    // REST
     implementation("org.springframework.boot:spring-boot-starter-web")
 
-    testImplementation(platform("org.junit:junit-bom:5.10.0"))
-    testImplementation("org.junit.jupiter:junit-jupiter")
-    // JPA: ORM con Hibernate/JPA
+    // JPA/Hibernate
     implementation("org.springframework.boot:spring-boot-starter-data-jpa")
 
-    // Driver PostgreSQL (runtime)
-    runtimeOnly("org.postgresql:postgresql")
-
-    //Para actualizaciones de base de datos
-    implementation("org.springframework.boot:spring-boot-starter-data-jpa")
-    runtimeOnly("org.postgresql:postgresql:42.7.4")
-
-
-    implementation("org.springframework.boot:spring-boot-starter-web")
-    implementation("org.springframework.boot:spring-boot-starter-data-jpa")
-
-    // ✅ NECESARIO PARA WebClient
+    // WebClient (OpenAlex)
     implementation("org.springframework.boot:spring-boot-starter-webflux")
 
+    // ✅ PostgreSQL Driver
+    runtimeOnly("org.postgresql:postgresql:42.7.4")
 
+    // ✅ Flyway + soporte PostgreSQL (NECESARIO para PostgreSQL 16.x)
+    implementation("org.flywaydb:flyway-core")
+    runtimeOnly("org.flywaydb:flyway-database-postgresql")
+
+    testImplementation("org.springframework.boot:spring-boot-starter-test")
 }
 
 tasks.test {

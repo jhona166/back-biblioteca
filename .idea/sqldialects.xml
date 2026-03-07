@@ -3,7 +3,8 @@
   <component name="SqlDialectMappings">
     <file url="file://$PROJECT_DIR$/api/src/main/resources/db/migration/V1.0.1__crear_tabla_asignaturas.sql" dialect="PostgreSQL" />
     <file url="file://$PROJECT_DIR$/api/src/main/resources/db/migration/V1.0.1__crear_tabla_recursos.sql" dialect="PostgreSQL" />
-    <file url="file://$PROJECT_DIR$/api/src/main/resources/db/migration/V1.0.1__crear_tabla_temas.sql" dialect="PostgreSQL" />
     <file url="file://$PROJECT_DIR$/api/src/main/resources/db/migration/V1.0.1__crear_tabla_usuarios.sql" dialect="PostgreSQL" />
+    <file url="file://$PROJECT_DIR$/api/src/main/resources/db/migration/V1.0.2__crear_tabla_temas.sql" dialect="PostgreSQL" />
+    <file url="file://$PROJECT_DIR$/api/src/main/resources/db/migration/V1.0.4__crear_tabla_asignatura_descripcion.sql" dialect="PostgreSQL" />
   </component>
 </project>

@@ -1,79 +1,54 @@
 package org.example.repository.modelo;
 
 import jakarta.persistence.*;
+import java.util.ArrayList;
+import java.util.List;
 
 @Entity
 @Table(name = "asignaturas")
 public class Subject {
 
     @Id
-    @GeneratedValue(generator = "seq_asignatura", strategy = GenerationType.SEQUENCE)
-    @SequenceGenerator(name = "seq_asignatura", sequenceName = "seq_asignatura", allocationSize = 1)
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
     @Column(name = "asig_id")
     private Integer id;
 
-    @Column(name = "asig_nombre", nullable = false, length = 100)
+    @Column(name = "asig_nombre")
     private String nombre;
 
     @Column(name = "asig_nivel")
-    private String nivel;
+    private Integer nivel;
 
-    // ✅ CORRECTO: en tu BD es TEXT en la MISMA tabla "asignaturas"
-    @Column(name = "asig_descripcion", columnDefinition = "text")
+    // Mantener TEXT para no tener problemas de longitud
+    @Column(name = "asig_descripcion", columnDefinition = "TEXT")
     private String descripcion;
 
-    @Column(name = "asig_codigo", nullable = false, length = 20, unique = true)
+    @Column(name = "asig_codigo")
     private String codigo;
 
-    // Constructores
+    // ✅ NO se persiste: viene de la tabla asignatura_descripcion
+    @Transient
+    private List<String> temario = new ArrayList<>();
+
     public Subject() {}
 
-    public Subject(Integer id, String nombre, String nivel, String descripcion, String codigo) {
-        this.id = id;
-        this.nombre = nombre;
-        this.nivel = nivel;
-        this.descripcion = descripcion;
-        this.codigo = codigo;
-    }
+    public Integer getId() { return id; }
+    public void setId(Integer id) { this.id = id; }
 
-    // Getters & Setters
-    public Integer getId() {
-        return id;
-    }
+    public String getNombre() { return nombre; }
+    public void setNombre(String nombre) { this.nombre = nombre; }
 
-    public void setId(Integer id) {
-        this.id = id;
-    }
+    public Integer getNivel() { return nivel; }
+    public void setNivel(Integer nivel) { this.nivel = nivel; }
 
-    public String getNombre() {
-        return nombre;
-    }
+    public String getDescripcion() { return descripcion; }
+    public void setDescripcion(String descripcion) { this.descripcion = descripcion; }
 
-    public void setNombre(String nombre) {
-        this.nombre = nombre;
-    }
+    public String getCodigo() { return codigo; }
+    public void setCodigo(String codigo) { this.codigo = codigo; }
 
-    public String getNivel() {
-        return nivel;
-    }
-
-    public void setNivel(String nivel) {
-        this.nivel = nivel;
-    }
-
-    public String getDescripcion() {
-        return descripcion;
-    }
-
-    public void setDescripcion(String descripcion) {
-        this.descripcion = descripcion;
-    }
-
-    public String getCodigo() {
-        return codigo;
-    }
-
-    public void setCodigo(String codigo) {
-        this.codigo = codigo;
+    public List<String> getTemario() { return temario; }
+    public void setTemario(List<String> temario) {
+        this.temario = (temario == null) ? new ArrayList<>() : temario;
     }
 }

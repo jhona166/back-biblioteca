@@ -2,78 +2,38 @@ package org.example.controler;
 
 import org.example.repository.modelo.Subject;
 import org.example.service.ISubjectService;
-import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
 
 @RestController
 @RequestMapping("/api/asignaturas")
-@CrossOrigin(origins = "*")
+@CrossOrigin
 public class SubjectController {
 
-    private final ISubjectService subjectService;
+    private final ISubjectService service;
 
-    public SubjectController(ISubjectService subjectService) {
-        this.subjectService = subjectService;
+    public SubjectController(ISubjectService service) {
+        this.service = service;
     }
 
-    // LISTAR TODAS LAS ASIGNATURAS
+    // /api/asignaturas
+    // /api/asignaturas?temas=true
     @GetMapping
-    public List<Subject> listarTodos() {
-        return subjectService.buscarTodos();
+    public List<Subject> listar(@RequestParam(name = "temas", required = false, defaultValue = "false") boolean temas) {
+        return temas ? service.buscarTodosTemas() : service.buscarTodos();
     }
 
-    // BUSCAR POR ID
+    // /api/asignaturas/1
+    // /api/asignaturas/1?temas=true
     @GetMapping("/{id}")
-    public ResponseEntity<Subject> buscarPorId(@PathVariable Integer id) {
-        Subject s = subjectService.buscarPorId(id);
-        return (s == null) ? ResponseEntity.notFound().build() : ResponseEntity.ok(s);
+    public Subject buscarPorId(@PathVariable Integer id,
+                               @RequestParam(name = "temas", required = false, defaultValue = "false") boolean temas) {
+        return temas ? service.buscarPorIdTemas(id) : service.buscarPorId(id);
     }
 
-    // BUSCAR POR NOMBRE (like)
-    // /api/asignaturas/por-nombre?nombre=materiales
-    @GetMapping("/por-nombre")
-    public List<Subject> buscarPorNombre(@RequestParam String nombre) {
-        return subjectService.buscarPorNombre(nombre);
-    }
-
-    // BUSCAR POR CÓDIGO
-    // /api/asignaturas/por-codigo/MAT401
-    @GetMapping("/por-codigo/{codigo}")
-    public ResponseEntity<Subject> buscarPorCodigo(@PathVariable String codigo) {
-        Subject s = subjectService.buscarPorCodigo(codigo);
-        return (s == null) ? ResponseEntity.notFound().build() : ResponseEntity.ok(s);
-    }
-
-    // CREAR ASIGNATURA
-    @PostMapping
-    public ResponseEntity<Subject> crear(@RequestBody Subject subject) {
-        subjectService.crear(subject);
-        return ResponseEntity.ok(subject);
-    }
-
-    // ACTUALIZAR ASIGNATURA
-    @PutMapping("/{id}")
-    public ResponseEntity<Subject> actualizar(@PathVariable Integer id,
-                                              @RequestBody Subject subject) {
-        Subject existente = subjectService.buscarPorId(id);
-        if (existente == null) {
-            return ResponseEntity.notFound().build();
-        }
-        subject.setId(id);
-        subjectService.actualizar(subject);
-        return ResponseEntity.ok(subject);
-    }
-
-    // ELIMINAR ASIGNATURA
-    @DeleteMapping("/{id}")
-    public ResponseEntity<Void> eliminar(@PathVariable Integer id) {
-        Subject existente = subjectService.buscarPorId(id);
-        if (existente == null) {
-            return ResponseEntity.notFound().build();
-        }
-        subjectService.eliminar(id);
-        return ResponseEntity.noContent().build();
+    @GetMapping("/codigo/{codigo}")
+    public Subject buscarPorAsignatura(@PathVariable String codigo) {
+        return service.buscarPorAsignatura(codigo);
     }
 }
