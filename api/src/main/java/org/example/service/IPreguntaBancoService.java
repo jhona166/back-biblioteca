@@ -15,4 +15,6 @@ public interface IPreguntaBancoService {
 
     List<PreguntaBancoDto> listar(Integer profesorId, boolean esAdmin,
                                   String tema, String nivel, String tipo, Integer areaId, Integer espId);
+
+    List<PreguntaBancoDto> listarParaEstudiante(String q, Integer areaId, Integer espId);
 }

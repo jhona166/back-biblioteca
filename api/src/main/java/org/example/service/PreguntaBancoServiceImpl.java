@@ -24,6 +24,7 @@ public class PreguntaBancoServiceImpl implements IPreguntaBancoService {
         dto.setNivel(p.getNivel());
         dto.setTipo(p.getTipo());
         dto.setEnunciado(p.getEnunciado());
+        dto.setRespuesta(p.getRespuesta());
         dto.setCreadoAt(p.getCreadoAt());
 
         dto.setAreaId(p.getAreaId());
@@ -36,9 +37,21 @@ public class PreguntaBancoServiceImpl implements IPreguntaBancoService {
 
     private void validar(GuardarPreguntaRequest req) {
         if (req == null) throw new IllegalArgumentException("Body vacío");
-        if (req.getTema() == null || req.getTema().trim().isEmpty()) throw new IllegalArgumentException("Tema requerido");
-        if (req.getEnunciado() == null || req.getEnunciado().trim().isEmpty()) throw new IllegalArgumentException("Enunciado requerido");
-        if (req.getTipo() == null || req.getTipo().trim().isEmpty()) throw new IllegalArgumentException("Tipo requerido");
+        if (req.getTema() == null || req.getTema().trim().isEmpty()) {
+            throw new IllegalArgumentException("Tema requerido");
+        }
+        if (req.getEnunciado() == null || req.getEnunciado().trim().isEmpty()) {
+            throw new IllegalArgumentException("Enunciado requerido");
+        }
+        if (req.getTipo() == null || req.getTipo().trim().isEmpty()) {
+            throw new IllegalArgumentException("Tipo requerido");
+        }
+    }
+
+    private String limpiarRespuesta(String respuesta) {
+        if (respuesta == null) return null;
+        String limpia = respuesta.trim();
+        return limpia.isEmpty() ? null : limpia;
     }
 
     private void llenar(PreguntaBanco p, GuardarPreguntaRequest req, Integer creadorId) {
@@ -46,6 +59,7 @@ public class PreguntaBancoServiceImpl implements IPreguntaBancoService {
         p.setNivel(req.getNivel());
         p.setTipo(req.getTipo().trim());
         p.setEnunciado(req.getEnunciado().trim());
+        p.setRespuesta(limpiarRespuesta(req.getRespuesta()));
         p.setAreaId(req.getAreaId());
         p.setEspId(req.getEspId());
         p.setCreadoPor(creadorId);
@@ -76,8 +90,6 @@ public class PreguntaBancoServiceImpl implements IPreguntaBancoService {
 
         PreguntaBanco p = new PreguntaBanco();
         p.setId(id);
-
-        // Mantener creador original
         llenar(p, req, existente.getCreadoPor());
 
         repo.actualizar(p);
@@ -100,8 +112,13 @@ public class PreguntaBancoServiceImpl implements IPreguntaBancoService {
     @Override
     public List<PreguntaBancoDto> listar(Integer profesorId, boolean esAdmin,
                                          String tema, String nivel, String tipo, Integer areaId, Integer espId) {
-
         List<PreguntaBanco> list = repo.listarFiltrado(profesorId, esAdmin, tema, nivel, tipo, areaId, espId);
+        return list.stream().map(this::toDto).toList();
+    }
+
+    @Override
+    public List<PreguntaBancoDto> listarParaEstudiante(String q, Integer areaId, Integer espId) {
+        List<PreguntaBanco> list = repo.listarPublico(q, areaId, espId);
         return list.stream().map(this::toDto).toList();
     }
 }

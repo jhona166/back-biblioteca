@@ -26,7 +26,7 @@ public class TraceController {
         return (AuthUser) req.getAttribute(AuthContext.REQ_ATTR_USER);
     }
 
-    // ✅ cualquier usuario logueado marca actividad
+    //  cualquier usuario logueado marca actividad
     @PostMapping("/heartbeat")
     public ResponseEntity<?> heartbeat(HttpServletRequest req) {
         AuthUser au = auth(req);
@@ -36,7 +36,7 @@ public class TraceController {
         return ResponseEntity.ok().build();
     }
 
-    // ✅ profesor/admin ve resumen de estudiantes
+    // profesor/admin ve resumen de estudiantes
     @GetMapping("/estudiantes")
     public ResponseEntity<?> estudiantes(
             @RequestParam(defaultValue = "5") int onlineMinutes,

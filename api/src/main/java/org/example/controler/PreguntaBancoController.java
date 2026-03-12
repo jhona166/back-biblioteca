@@ -31,7 +31,6 @@ public class PreguntaBancoController {
         return au != null && "ADMIN".equalsIgnoreCase(au.rolNorm());
     }
 
-    // ✅ CREAR
     @PostMapping
     public ResponseEntity<?> crear(@RequestBody GuardarPreguntaRequest body, HttpServletRequest req) {
         AuthUser au = auth(req);
@@ -46,7 +45,6 @@ public class PreguntaBancoController {
         }
     }
 
-    // ✅ EDITAR
     @PutMapping("/{id}")
     public ResponseEntity<?> actualizar(@PathVariable Long id,
                                         @RequestBody GuardarPreguntaRequest body,
@@ -65,7 +63,6 @@ public class PreguntaBancoController {
         }
     }
 
-    // ✅ LISTAR con filtros
     @GetMapping
     public ResponseEntity<?> listar(
             @RequestParam(required = false) String tema,
@@ -83,7 +80,20 @@ public class PreguntaBancoController {
         return ResponseEntity.ok(list);
     }
 
-    // ✅ ELIMINAR
+    @GetMapping("/estudiante")
+    public ResponseEntity<?> listarParaEstudiante(
+            @RequestParam(required = false) String q,
+            @RequestParam(required = false) Integer areaId,
+            @RequestParam(required = false) Integer espId,
+            HttpServletRequest req
+    ) {
+        AuthUser au = auth(req);
+        if (au == null) return ResponseEntity.status(401).body("No autorizado");
+
+        List<PreguntaBancoDto> list = service.listarParaEstudiante(q, areaId, espId);
+        return ResponseEntity.ok(list);
+    }
+
     @DeleteMapping("/{id}")
     public ResponseEntity<?> eliminar(@PathVariable Long id, HttpServletRequest req) {
         AuthUser au = auth(req);

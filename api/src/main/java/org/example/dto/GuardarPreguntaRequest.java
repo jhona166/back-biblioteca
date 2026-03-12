@@ -6,6 +6,7 @@ public class GuardarPreguntaRequest {
     private String nivel;
     private String tipo;
     private String enunciado;
+    private String respuesta;
 
     private Integer areaId;
     private Integer espId;
@@ -21,6 +22,9 @@ public class GuardarPreguntaRequest {
 
     public String getEnunciado() { return enunciado; }
     public void setEnunciado(String enunciado) { this.enunciado = enunciado; }
+
+    public String getRespuesta() { return respuesta; }
+    public void setRespuesta(String respuesta) { this.respuesta = respuesta; }
 
     public Integer getAreaId() { return areaId; }
     public void setAreaId(Integer areaId) { this.areaId = areaId; }

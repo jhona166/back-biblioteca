@@ -27,6 +27,7 @@ public class PreguntaBancoRepositoryImpl implements IPreguntaBancoRepository {
         p.setNivel(rs.getString("preg_nivel"));
         p.setTipo(rs.getString("preg_tipo"));
         p.setEnunciado(rs.getString("preg_enunciado"));
+        p.setRespuesta(rs.getString("preg_respuesta"));
 
         p.setCreadoPor(rs.getInt("preg_creado_por"));
 
@@ -62,8 +63,8 @@ public class PreguntaBancoRepositoryImpl implements IPreguntaBancoRepository {
     public Long insertar(PreguntaBanco p) {
         String sql = """
             INSERT INTO preguntas_banco
-            (preg_tema, preg_nivel, preg_tipo, preg_enunciado, preg_creado_por, area_id, esp_id)
-            VALUES (?, ?, ?, ?, ?, ?, ?)
+            (preg_tema, preg_nivel, preg_tipo, preg_enunciado, preg_respuesta, preg_creado_por, area_id, esp_id)
+            VALUES (?, ?, ?, ?, ?, ?, ?, ?)
         """;
 
         KeyHolder key = new GeneratedKeyHolder();
@@ -74,13 +75,17 @@ public class PreguntaBancoRepositoryImpl implements IPreguntaBancoRepository {
             ps.setString(2, p.getNivel());
             ps.setString(3, p.getTipo());
             ps.setString(4, p.getEnunciado());
-            ps.setInt(5, p.getCreadoPor());
 
-            if (p.getAreaId() == null) ps.setNull(6, Types.INTEGER);
-            else ps.setInt(6, p.getAreaId());
+            if (p.getRespuesta() == null) ps.setNull(5, Types.VARCHAR);
+            else ps.setString(5, p.getRespuesta());
 
-            if (p.getEspId() == null) ps.setNull(7, Types.INTEGER);
-            else ps.setInt(7, p.getEspId());
+            ps.setInt(6, p.getCreadoPor());
+
+            if (p.getAreaId() == null) ps.setNull(7, Types.INTEGER);
+            else ps.setInt(7, p.getAreaId());
+
+            if (p.getEspId() == null) ps.setNull(8, Types.INTEGER);
+            else ps.setInt(8, p.getEspId());
 
             return ps;
         }, key);
@@ -96,6 +101,7 @@ public class PreguntaBancoRepositoryImpl implements IPreguntaBancoRepository {
                 preg_nivel = ?,
                 preg_tipo = ?,
                 preg_enunciado = ?,
+                preg_respuesta = ?,
                 area_id = ?,
                 esp_id = ?
             WHERE preg_id = ?
@@ -108,13 +114,16 @@ public class PreguntaBancoRepositoryImpl implements IPreguntaBancoRepository {
             ps.setString(3, p.getTipo());
             ps.setString(4, p.getEnunciado());
 
-            if (p.getAreaId() == null) ps.setNull(5, Types.INTEGER);
-            else ps.setInt(5, p.getAreaId());
+            if (p.getRespuesta() == null) ps.setNull(5, Types.VARCHAR);
+            else ps.setString(5, p.getRespuesta());
 
-            if (p.getEspId() == null) ps.setNull(6, Types.INTEGER);
-            else ps.setInt(6, p.getEspId());
+            if (p.getAreaId() == null) ps.setNull(6, Types.INTEGER);
+            else ps.setInt(6, p.getAreaId());
 
-            ps.setLong(7, p.getId());
+            if (p.getEspId() == null) ps.setNull(7, Types.INTEGER);
+            else ps.setInt(7, p.getEspId());
+
+            ps.setLong(8, p.getId());
             return ps;
         });
     }
@@ -157,6 +166,51 @@ public class PreguntaBancoRepositoryImpl implements IPreguntaBancoRepository {
         if (tipo != null && !tipo.isBlank()) {
             sb.append(" AND UPPER(p.preg_tipo) = UPPER(?) ");
             params.add(tipo.trim());
+        }
+
+        if (areaId != null) {
+            sb.append(" AND p.area_id = ? ");
+            params.add(areaId);
+        }
+
+        if (espId != null) {
+            sb.append(" AND p.esp_id = ? ");
+            params.add(espId);
+        }
+
+        sb.append(" ORDER BY p.preg_id DESC ");
+
+        return jdbcTemplate.query(sb.toString(), (rs, rn) -> map(rs), params.toArray());
+    }
+
+    @Override
+    public List<PreguntaBanco> listarPublico(String q, Integer areaId, Integer espId) {
+        StringBuilder sb = new StringBuilder("""
+            SELECT p.*, a.area_nombre, e.esp_nombre
+            FROM preguntas_banco p
+            LEFT JOIN areas_estudio a ON a.area_id = p.area_id
+            LEFT JOIN areas_especificas e ON e.esp_id = p.esp_id
+            WHERE 1=1
+        """);
+
+        List<Object> params = new ArrayList<>();
+
+        if (q != null && !q.isBlank()) {
+            sb.append("""
+                 AND (
+                    p.preg_tema ILIKE ?
+                    OR p.preg_enunciado ILIKE ?
+                    OR COALESCE(p.preg_respuesta, '') ILIKE ?
+                    OR COALESCE(a.area_nombre, '') ILIKE ?
+                    OR COALESCE(e.esp_nombre, '') ILIKE ?
+                 )
+            """);
+            String like = "%" + q.trim() + "%";
+            params.add(like);
+            params.add(like);
+            params.add(like);
+            params.add(like);
+            params.add(like);
         }
 
         if (areaId != null) {

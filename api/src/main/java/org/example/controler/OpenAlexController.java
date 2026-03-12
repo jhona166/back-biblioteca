@@ -20,7 +20,7 @@ public class OpenAlexController {
     }
 
     /**
-     * ✅ CARGAR MÁS: 20 en 20, hasta 100 (máximo 5 páginas)
+     * CARGAR MÁS: 20 en 20, hasta 100 (máximo 5 páginas)
      * GET /api/openalex/cards-paged?q=materials&page=1
      */
     @GetMapping("/cards-paged")
@@ -46,10 +46,10 @@ public class OpenAlexController {
 
         long total = openAlexImportService.obtenerTotal(raw);
 
-        // ✅ cap total a 100 (tu requerimiento)
+        // cap total a 100 (tu requerimiento)
         long cappedTotal = (total > 0) ? Math.min(total, 100) : 100;
 
-        // ✅ regla simple para "hay siguiente"
+        // regla simple para "hay siguiente"
         boolean hasNext = page < maxPages && items.size() == perPage;
         if (total > 0) {
             hasNext = (page * (long) perPage) < cappedTotal;

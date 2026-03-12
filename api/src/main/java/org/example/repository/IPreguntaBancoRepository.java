@@ -22,4 +22,6 @@ public interface IPreguntaBancoRepository {
             Integer areaId,
             Integer espId
     );
+
+    List<PreguntaBanco> listarPublico(String q, Integer areaId, Integer espId);
 }

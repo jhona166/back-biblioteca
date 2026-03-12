@@ -27,7 +27,7 @@ public class ResourceController {
     }
 
     // =========================
-    // ✅ GUARDAR RECURSO (OpenAlex / Interno)
+    // GUARDAR RECURSO (OpenAlex / Interno)
     // POST /api/recursos
     // =========================
     @PostMapping(consumes = MediaType.APPLICATION_JSON_VALUE, produces = MediaType.APPLICATION_JSON_VALUE)
@@ -57,18 +57,18 @@ public class ResourceController {
     }
 
     // =========================
-    // ✅ OBTENER POR ID
+    //  OBTENER POR ID
     // GET /api/recursos/{id}
     // =========================
     @GetMapping(value = "/{id}", produces = MediaType.APPLICATION_JSON_VALUE)
     public Resource obtenerPorId(@PathVariable Integer id) {
-        // ✅ aquí NO hay Optional; tu service devuelve Resource
+        // aquí NO hay Optional; tu service devuelve Resource
         // si no existe, tu repo debe retornar null
         return resourceService.buscarPorId(id);
     }
 
     // =========================
-    // ✅ (OPCIONAL) OBTENER VARIOS POR IDS
+    //  (OPCIONAL) OBTENER VARIOS POR IDS
     // POST /api/recursos/batch
     // Body: [1,2,3]
     // =========================

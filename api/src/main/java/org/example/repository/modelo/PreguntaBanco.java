@@ -9,16 +9,14 @@ public class PreguntaBanco {
     private String nivel;
     private String tipo;
     private String enunciado;
+    private String respuesta;
 
-    // Clasificación
     private Integer areaId;
     private Integer espId;
 
-    // Nombres (solo lectura con JOIN)
     private String areaNombre;
     private String espNombre;
 
-    // Control interno
     private Integer creadoPor;
     private LocalDateTime creadoAt;
 
@@ -36,6 +34,9 @@ public class PreguntaBanco {
 
     public String getEnunciado() { return enunciado; }
     public void setEnunciado(String enunciado) { this.enunciado = enunciado; }
+
+    public String getRespuesta() { return respuesta; }
+    public void setRespuesta(String respuesta) { this.respuesta = respuesta; }
 
     public Integer getAreaId() { return areaId; }
     public void setAreaId(Integer areaId) { this.areaId = areaId; }

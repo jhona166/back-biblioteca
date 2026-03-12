@@ -20,11 +20,11 @@ public class UserController {
 
     private final IUsuarioService usuarioService;
     private final AuthTokenService tokenService;
-    private final ITraceService traceService; // ✅ NUEVO
+    private final ITraceService traceService; //
 
     public UserController(IUsuarioService usuarioService,
                           AuthTokenService tokenService,
-                          ITraceService traceService) { // ✅ NUEVO
+                          ITraceService traceService) { //
         this.usuarioService = usuarioService;
         this.tokenService = tokenService;
         this.traceService = traceService;
