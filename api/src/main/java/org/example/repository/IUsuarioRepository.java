@@ -14,9 +14,12 @@ public interface IUsuarioRepository {
     List<User> buscarPorNombre(String nombre);
     List<User> buscarPorRol(String rol);
 
-    // Login
     User buscarPorCorreo(String correo);
     User buscarPorCorreoYContrasenia(String correo, String contrasenia);
+
+    boolean existePorCorreo(String correo);
+
+    User buscarPorToken(String token);
+
+    List<User> buscarPorEstadoYRol(String estado, String rol);
 }
-
-

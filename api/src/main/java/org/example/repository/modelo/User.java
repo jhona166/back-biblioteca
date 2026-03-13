@@ -1,38 +1,78 @@
-/*Sujeto a cambios futuros
-14-11-2025
-La contrasenia debe ir encriptada no en texto plano
-*/
 package org.example.repository.modelo;
+
 import jakarta.persistence.*;
+import java.time.LocalDateTime;
+
 @Entity
-@Table(name="usuarios")
+@Table(name = "usuarios")
 public class User {
 
     @Id
-    @GeneratedValue(generator = "seq_user", strategy=GenerationType.SEQUENCE)
-    @SequenceGenerator(name="seq_user", sequenceName ="seq_user", allocationSize = 1)
-    @Column(name="usu_id")
+    @GeneratedValue(generator = "seq_user", strategy = GenerationType.SEQUENCE)
+    @SequenceGenerator(name = "seq_user", sequenceName = "seq_user", allocationSize = 1)
+    @Column(name = "usu_id")
     private Integer id;
+
     @Column(name = "usu_nombre", nullable = false, length = 100)
     private String nombre;
+
     @Column(name = "usu_apellido", nullable = false, length = 100)
     private String apellido;
 
-
-    @Column(name="usu_semestre")
+    @Column(name = "usu_semestre")
     private String semestre;
+
     @Column(name = "usu_rol", nullable = false, length = 20)
-    private String rol;// ADMIN, ESTUDIANTE, DOCENTE
+    private String rol; // ADMIN, ESTUDIANTE, DOCENTE
+
     @Column(name = "usu_contrasenia", nullable = false, length = 255)
     private String contrasenia;
 
     @Column(name = "usu_correo", nullable = false, unique = true, length = 150)
     private String correo;
 
-    //Constructores
-    public User(Integer id, String nombre, String apellido,
-                String semestre, String rol, String contrasenia,
-                String correo) {
+    @Column(name = "usu_email_verificado")
+    private Boolean emailVerificado = false;
+
+    @Column(name = "usu_estado", length = 40)
+    private String estado;
+    // PENDIENTE_VERIFICACION, PENDIENTE_APROBACION, ACTIVO, RECHAZADO
+
+    @Column(name = "usu_verification_token", length = 255)
+    private String verificationToken;
+
+    @Column(name = "usu_verification_expira")
+    private LocalDateTime verificationExpira;
+
+    @Column(name = "usu_aprobado_por")
+    private Integer aprobadoPor;
+
+    @Column(name = "usu_aprobado_at")
+    private LocalDateTime aprobadoAt;
+
+    @Column(name = "usu_rechazo_motivo", length = 255)
+    private String rechazoMotivo;
+
+    // Constructores
+    public User() {
+    }
+
+    public User(
+            Integer id,
+            String nombre,
+            String apellido,
+            String semestre,
+            String rol,
+            String contrasenia,
+            String correo,
+            Boolean emailVerificado,
+            String estado,
+            String verificationToken,
+            LocalDateTime verificationExpira,
+            Integer aprobadoPor,
+            LocalDateTime aprobadoAt,
+            String rechazoMotivo
+    ) {
         this.id = id;
         this.nombre = nombre;
         this.apellido = apellido;
@@ -40,13 +80,16 @@ public class User {
         this.rol = rol;
         this.contrasenia = contrasenia;
         this.correo = correo;
+        this.emailVerificado = emailVerificado;
+        this.estado = estado;
+        this.verificationToken = verificationToken;
+        this.verificationExpira = verificationExpira;
+        this.aprobadoPor = aprobadoPor;
+        this.aprobadoAt = aprobadoAt;
+        this.rechazoMotivo = rechazoMotivo;
     }
 
-    public User() {
-
-    }
-
-    //Setters and Getters
+    // Getters y Setters
     public Integer getId() {
         return id;
     }
@@ -71,7 +114,13 @@ public class User {
         this.apellido = apellido;
     }
 
+    public String getSemestre() {
+        return semestre;
+    }
 
+    public void setSemestre(String semestre) {
+        this.semestre = semestre;
+    }
 
     public String getRol() {
         return rol;
@@ -97,14 +146,59 @@ public class User {
         this.correo = correo;
     }
 
-    public String getSemestre() {
-        return semestre;
+    public Boolean getEmailVerificado() {
+        return emailVerificado;
     }
 
-    public void setSemestre(String semestre) {
-        this.semestre = semestre;
+    public void setEmailVerificado(Boolean emailVerificado) {
+        this.emailVerificado = emailVerificado;
     }
 
+    public String getEstado() {
+        return estado;
+    }
 
+    public void setEstado(String estado) {
+        this.estado = estado;
+    }
 
+    public String getVerificationToken() {
+        return verificationToken;
+    }
+
+    public void setVerificationToken(String verificationToken) {
+        this.verificationToken = verificationToken;
+    }
+
+    public LocalDateTime getVerificationExpira() {
+        return verificationExpira;
+    }
+
+    public void setVerificationExpira(LocalDateTime verificationExpira) {
+        this.verificationExpira = verificationExpira;
+    }
+
+    public Integer getAprobadoPor() {
+        return aprobadoPor;
+    }
+
+    public void setAprobadoPor(Integer aprobadoPor) {
+        this.aprobadoPor = aprobadoPor;
+    }
+
+    public LocalDateTime getAprobadoAt() {
+        return aprobadoAt;
+    }
+
+    public void setAprobadoAt(LocalDateTime aprobadoAt) {
+        this.aprobadoAt = aprobadoAt;
+    }
+
+    public String getRechazoMotivo() {
+        return rechazoMotivo;
+    }
+
+    public void setRechazoMotivo(String rechazoMotivo) {
+        this.rechazoMotivo = rechazoMotivo;
+    }
 }
