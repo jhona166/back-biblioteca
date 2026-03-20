@@ -22,4 +22,6 @@ public interface IUsuarioRepository {
     User buscarPorToken(String token);
 
     List<User> buscarPorEstadoYRol(String estado, String rol);
+
+    List<User> buscarPendientesProfesores();
 }

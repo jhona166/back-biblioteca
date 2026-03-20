@@ -85,7 +85,7 @@ public class RegistroService {
         enviarCorreoSeguro(
                 u.getCorreo(),
                 "Verifica tu cuenta",
-                "Hola " + u.getNombre() +"Le damos la bienvenida a la Biblioteca Digital de Ingeniería en Materiales."+ ",\n\n"
+                "Hola " + u.getNombre() + " Le damos la bienvenida a la Librería Digital de Ingeniería en Materiales.\n\n"
                         + "Haz clic en el siguiente enlace para verificar tu correo:\n"
                         + link
         );
@@ -111,9 +111,9 @@ public class RegistroService {
         if ("PROFESOR".equals(rol) || "DOCENTE".equals(rol)) {
             u.setEstado("PENDIENTE_APROBACION");
             usuarioRepository.actualizar(u);
-            //Ojo es importante que el correo del administrador sea correcto para que reciba la notificación de aprobación pendiente
+
             enviarCorreoSeguro(
-                    "libreriadigitalim@gmail.com", // correo real del administrador
+                    "libreriadigitalim@gmail.com",
                     "Aprobación pendiente de profesor",
                     "El usuario " + u.getNombre() + " " + u.getApellido()
                             + " (" + u.getCorreo() + ") ha verificado su correo y está pendiente de aprobación."
@@ -129,7 +129,7 @@ public class RegistroService {
     }
 
     public List<User> listarProfesoresPendientes() {
-        return usuarioRepository.buscarPorEstadoYRol("PENDIENTE_APROBACION", "PROFESOR");
+        return usuarioRepository.buscarPendientesProfesores();
     }
 
     public void aprobarProfesor(Integer userId, Integer adminId) {

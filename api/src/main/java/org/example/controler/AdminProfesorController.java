@@ -9,6 +9,7 @@ import java.util.List;
 import java.util.Map;
 
 @RestController
+
 @RequestMapping("/api/admin/profesores")
 @CrossOrigin(origins = "*")
 public class AdminProfesorController {

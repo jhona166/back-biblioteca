@@ -137,4 +137,16 @@ public class UsuarioRepositoryImpl implements IUsuarioRepository {
 
         return query.getResultList();
     }
+
+    @Override
+    public List<User> buscarPendientesProfesores() {
+        TypedQuery<User> query = entityManager.createQuery(
+                "SELECT u FROM User u " +
+                        "WHERE UPPER(u.estado) = 'PENDIENTE_APROBACION' " +
+                        "AND (UPPER(u.rol) = 'PROFESOR' OR UPPER(u.rol) = 'DOCENTE') " +
+                        "ORDER BY u.id ASC",
+                User.class
+        );
+        return query.getResultList();
+    }
 }

@@ -6,24 +6,21 @@ import java.util.List;
 
 public interface IUsuarioService {
 
-    public void crear(User user);
+    void crear(User user);
 
-    public void actualizar(User user);
+    void actualizar(User user);
 
-    public void eliminar(Integer id);
+    void eliminar(Integer id);
 
-    public User buscarPorId(Integer id);
+    User buscarPorId(Integer id);
 
-    public List<User> buscarTodos();
+    List<User> buscarTodos();
 
-    public List<User> buscarPorNombre(String nombre);
+    List<User> buscarPorNombre(String nombre);
 
-    public List<User> buscarPorRol(String rol);
+    List<User> buscarPorRol(String rol);
 
-    // Validar por correo (registro / login)
     User buscarPorCorreo(String correo);
 
-    // Login real (correo + contraseña)
     User login(String correo, String contrasenia);
-
 }

@@ -20,11 +20,11 @@ public class UserController {
 
     private final IUsuarioService usuarioService;
     private final AuthTokenService tokenService;
-    private final ITraceService traceService; //
+    private final ITraceService traceService;
 
     public UserController(IUsuarioService usuarioService,
                           AuthTokenService tokenService,
-                          ITraceService traceService) { //
+                          ITraceService traceService) {
         this.usuarioService = usuarioService;
         this.tokenService = tokenService;
         this.traceService = traceService;
@@ -38,7 +38,6 @@ public class UserController {
         return u != null && u.esProfesorOAdmin();
     }
 
-    // LISTAR TODOS (solo profesor/admin)
     @GetMapping
     public ResponseEntity<?> listarTodos(HttpServletRequest req) {
         AuthUser au = auth(req);
@@ -51,7 +50,6 @@ public class UserController {
         return ResponseEntity.ok(list);
     }
 
-    // BUSCAR POR ID (estudiante solo su perfil)
     @GetMapping("/{id}")
     public ResponseEntity<?> buscarPorId(@PathVariable Integer id, HttpServletRequest req) {
         AuthUser au = auth(req);
@@ -68,7 +66,6 @@ public class UserController {
         return ResponseEntity.ok(u);
     }
 
-    // BUSCAR POR NOMBRE (solo profesor/admin)
     @GetMapping("/por-nombre")
     public ResponseEntity<?> buscarPorNombre(@RequestParam String nombre, HttpServletRequest req) {
         AuthUser au = auth(req);
@@ -81,7 +78,6 @@ public class UserController {
         return ResponseEntity.ok(list);
     }
 
-    // BUSCAR POR ROL (solo profesor/admin)
     @GetMapping("/por-rol")
     public ResponseEntity<?> buscarPorRol(@RequestParam String rol, HttpServletRequest req) {
         AuthUser au = auth(req);
@@ -94,38 +90,42 @@ public class UserController {
         return ResponseEntity.ok(list);
     }
 
-    // ✅ LOGIN REAL (+ trazabilidad)
     @PostMapping("/login")
     public ResponseEntity<?> login(@RequestBody LoginRequest req) {
-        String contrasenia = req.getContrasenia();
-        if ((contrasenia == null || contrasenia.isBlank()) && req.getPassword() != null) {
-            contrasenia = req.getPassword();
+        try {
+            String contrasenia = req.getContrasenia();
+            if ((contrasenia == null || contrasenia.isBlank()) && req.getPassword() != null) {
+                contrasenia = req.getPassword();
+            }
+
+            User u = usuarioService.login(req.getCorreo(), contrasenia);
+
+            traceService.registrarLogin(u.getId());
+
+            u.setContrasenia(null);
+
+            String token = tokenService.issueToken(u);
+            return ResponseEntity.ok(new LoginResponse(token, u));
+        } catch (IllegalArgumentException e) {
+            return ResponseEntity.status(HttpStatus.UNAUTHORIZED).body(e.getMessage());
+        } catch (Exception e) {
+            e.printStackTrace();
+            return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR)
+                    .body("Error interno al iniciar sesión.");
         }
-
-        User u = usuarioService.login(req.getCorreo(), contrasenia);
-        if (u == null) {
-            return ResponseEntity.status(HttpStatus.UNAUTHORIZED).body("Credenciales inválidas");
-        }
-
-        // ✅ Trazabilidad mínima: last_login_at y last_seen_at
-        // (Tu implementación JDBC hace UPSERT en usuario_trace)
-        traceService.registrarLogin(u.getId());
-
-        u.setContrasenia(null);
-
-        String token = tokenService.issueToken(u);
-        return ResponseEntity.ok(new LoginResponse(token, u));
     }
 
-    // CREAR USUARIO (registro público)
     @PostMapping
-    public ResponseEntity<User> crear(@RequestBody User user) {
-        usuarioService.crear(user);
-        user.setContrasenia(null);
-        return ResponseEntity.ok(user);
+    public ResponseEntity<?> crear(@RequestBody User user) {
+        try {
+            usuarioService.crear(user);
+            user.setContrasenia(null);
+            return ResponseEntity.ok(user);
+        } catch (IllegalArgumentException e) {
+            return ResponseEntity.badRequest().body(e.getMessage());
+        }
     }
 
-    // ACTUALIZAR (solo profesor/admin)
     @PutMapping("/{id}")
     public ResponseEntity<?> actualizar(@PathVariable Integer id, @RequestBody User user, HttpServletRequest req) {
         AuthUser au = auth(req);
@@ -142,7 +142,6 @@ public class UserController {
         return ResponseEntity.ok(user);
     }
 
-    // ELIMINAR (solo profesor/admin)
     @DeleteMapping("/{id}")
     public ResponseEntity<?> eliminar(@PathVariable Integer id, HttpServletRequest req) {
         AuthUser au = auth(req);
@@ -157,20 +156,34 @@ public class UserController {
         return ResponseEntity.noContent().build();
     }
 
-    // DTOs
     public static class LoginRequest {
         private String correo;
         private String contrasenia;
         private String password;
 
-        public String getCorreo() { return correo; }
-        public void setCorreo(String correo) { this.correo = correo; }
+        public String getCorreo() {
+            return correo;
+        }
 
-        public String getContrasenia() { return contrasenia; }
-        public void setContrasenia(String contrasenia) { this.contrasenia = contrasenia; }
+        public void setCorreo(String correo) {
+            this.correo = correo;
+        }
 
-        public String getPassword() { return password; }
-        public void setPassword(String password) { this.password = password; }
+        public String getContrasenia() {
+            return contrasenia;
+        }
+
+        public void setContrasenia(String contrasenia) {
+            this.contrasenia = contrasenia;
+        }
+
+        public String getPassword() {
+            return password;
+        }
+
+        public void setPassword(String password) {
+            this.password = password;
+        }
     }
 
     public static class LoginResponse {
@@ -182,10 +195,20 @@ public class UserController {
             this.user = user;
         }
 
-        public String getToken() { return token; }
-        public void setToken(String token) { this.token = token; }
+        public String getToken() {
+            return token;
+        }
 
-        public User getUser() { return user; }
-        public void setUser(User user) { this.user = user; }
+        public void setToken(String token) {
+            this.token = token;
+        }
+
+        public User getUser() {
+            return user;
+        }
+
+        public void setUser(User user) {
+            this.user = user;
+        }
     }
 }
