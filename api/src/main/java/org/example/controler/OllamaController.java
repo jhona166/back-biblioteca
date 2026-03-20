@@ -25,11 +25,20 @@ public class OllamaController {
         return (AuthUser) req.getAttribute(AuthContext.REQ_ATTR_USER);
     }
 
+    private boolean puedeGenerar(AuthUser au) {
+        return au != null && (au.esProfesorOAdmin() || au.esEstudiante());
+    }
+
     @PostMapping("/preguntas")
     public ResponseEntity<?> generar(@RequestBody GenerarPreguntasRequest body, HttpServletRequest req) {
         AuthUser au = auth(req);
-        if (au == null) return ResponseEntity.status(401).body("No autorizado");
-        if (!au.esProfesorOAdmin()) return ResponseEntity.status(HttpStatus.FORBIDDEN).body("No permitido");
+        if (au == null) {
+            return ResponseEntity.status(HttpStatus.UNAUTHORIZED).body("No autorizado");
+        }
+
+        if (!puedeGenerar(au)) {
+            return ResponseEntity.status(HttpStatus.FORBIDDEN).body("No permitido");
+        }
 
         if (body == null || body.getTema() == null || body.getTema().trim().isEmpty()) {
             return ResponseEntity.badRequest().body("Tema requerido");

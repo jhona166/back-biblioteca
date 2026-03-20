@@ -31,11 +31,19 @@ public class PreguntaBancoController {
         return au != null && "ADMIN".equalsIgnoreCase(au.rolNorm());
     }
 
+    private ResponseEntity<String> unauthorized() {
+        return ResponseEntity.status(HttpStatus.UNAUTHORIZED).body("No autorizado");
+    }
+
+    private ResponseEntity<String> forbid() {
+        return ResponseEntity.status(HttpStatus.FORBIDDEN).body("No permitido");
+    }
+
     @PostMapping
     public ResponseEntity<?> crear(@RequestBody GuardarPreguntaRequest body, HttpServletRequest req) {
         AuthUser au = auth(req);
-        if (au == null) return ResponseEntity.status(401).body("No autorizado");
-        if (!au.esProfesorOAdmin()) return ResponseEntity.status(HttpStatus.FORBIDDEN).body("No permitido");
+        if (au == null) return unauthorized();
+        if (!au.esProfesorOAdmin()) return forbid();
 
         try {
             PreguntaBancoDto saved = service.crear(au.id(), body);
@@ -46,18 +54,20 @@ public class PreguntaBancoController {
     }
 
     @PutMapping("/{id}")
-    public ResponseEntity<?> actualizar(@PathVariable Long id,
-                                        @RequestBody GuardarPreguntaRequest body,
-                                        HttpServletRequest req) {
+    public ResponseEntity<?> actualizar(
+            @PathVariable Long id,
+            @RequestBody GuardarPreguntaRequest body,
+            HttpServletRequest req
+    ) {
         AuthUser au = auth(req);
-        if (au == null) return ResponseEntity.status(401).body("No autorizado");
-        if (!au.esProfesorOAdmin()) return ResponseEntity.status(HttpStatus.FORBIDDEN).body("No permitido");
+        if (au == null) return unauthorized();
+        if (!au.esProfesorOAdmin()) return forbid();
 
         try {
             PreguntaBancoDto updated = service.actualizar(au.id(), esAdmin(au), id, body);
             return ResponseEntity.ok(updated);
         } catch (SecurityException e) {
-            return ResponseEntity.status(HttpStatus.FORBIDDEN).body("No permitido");
+            return forbid();
         } catch (IllegalArgumentException e) {
             return ResponseEntity.badRequest().body(e.getMessage());
         }
@@ -73,10 +83,18 @@ public class PreguntaBancoController {
             HttpServletRequest req
     ) {
         AuthUser au = auth(req);
-        if (au == null) return ResponseEntity.status(401).body("No autorizado");
-        if (!au.esProfesorOAdmin()) return ResponseEntity.status(HttpStatus.FORBIDDEN).body("No permitido");
+        if (au == null) return unauthorized();
+        if (!au.esProfesorOAdmin()) return forbid();
 
-        List<PreguntaBancoDto> list = service.listar(au.id(), esAdmin(au), tema, nivel, tipo, areaId, espId);
+        List<PreguntaBancoDto> list = service.listar(
+                au.id(),
+                esAdmin(au),
+                tema,
+                nivel,
+                tipo,
+                areaId,
+                espId
+        );
         return ResponseEntity.ok(list);
     }
 
@@ -88,7 +106,7 @@ public class PreguntaBancoController {
             HttpServletRequest req
     ) {
         AuthUser au = auth(req);
-        if (au == null) return ResponseEntity.status(401).body("No autorizado");
+        if (au == null) return unauthorized();
 
         List<PreguntaBancoDto> list = service.listarParaEstudiante(q, areaId, espId);
         return ResponseEntity.ok(list);
@@ -97,14 +115,14 @@ public class PreguntaBancoController {
     @DeleteMapping("/{id}")
     public ResponseEntity<?> eliminar(@PathVariable Long id, HttpServletRequest req) {
         AuthUser au = auth(req);
-        if (au == null) return ResponseEntity.status(401).body("No autorizado");
-        if (!au.esProfesorOAdmin()) return ResponseEntity.status(HttpStatus.FORBIDDEN).body("No permitido");
+        if (au == null) return unauthorized();
+        if (!au.esProfesorOAdmin()) return forbid();
 
         try {
             service.eliminar(au.id(), esAdmin(au), id);
             return ResponseEntity.ok().build();
         } catch (SecurityException e) {
-            return ResponseEntity.status(HttpStatus.FORBIDDEN).body("No permitido");
+            return forbid();
         }
     }
 }

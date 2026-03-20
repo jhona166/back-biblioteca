@@ -77,7 +77,7 @@ public class RegistroService {
         u.setAprobadoPor(null);
         u.setAprobadoAt(null);
         u.setRechazoMotivo(null);
-
+        u.setComentario(null);
         usuarioRepository.insertar(u);
 
         String link = "http://localhost:8080/api/auth/verificar-email?token=" + token;
@@ -132,7 +132,7 @@ public class RegistroService {
         return usuarioRepository.buscarPendientesProfesores();
     }
 
-    public void aprobarProfesor(Integer userId, Integer adminId) {
+    public void aprobarProfesor(Integer userId, Integer adminId, String comentario) {
         User u = usuarioRepository.buscarPorId(userId);
 
         if (u == null) {
@@ -143,6 +143,7 @@ public class RegistroService {
         u.setAprobadoPor(adminId);
         u.setAprobadoAt(LocalDateTime.now());
         u.setRechazoMotivo(null);
+        u.setComentario(comentario != null && !comentario.isBlank() ? comentario.trim() : null);
 
         usuarioRepository.actualizar(u);
 

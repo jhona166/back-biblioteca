@@ -30,15 +30,29 @@ public class AreasController {
         return (AuthUser) req.getAttribute(AuthContext.REQ_ATTR_USER);
     }
 
+    private ResponseEntity<String> unauthorized() {
+        return ResponseEntity.status(HttpStatus.UNAUTHORIZED).body("No autorizado");
+    }
+
     private ResponseEntity<String> forbid() {
         return ResponseEntity.status(HttpStatus.FORBIDDEN).body("No permitido");
+    }
+
+    private boolean autenticado(AuthUser au) {
+        return au != null;
+    }
+
+    private boolean puedeAdministrar(AuthUser au) {
+        return au != null && au.esProfesorOAdmin();
     }
 
     @GetMapping
     public ResponseEntity<?> listar(HttpServletRequest req) {
         AuthUser au = auth(req);
-        if (au == null) return ResponseEntity.status(401).body("No autorizado");
-        if (!au.esProfesorOAdmin()) return forbid();
+
+        if (!autenticado(au)) {
+            return unauthorized();
+        }
 
         List<AreaEstudioDto> list = service.listarAreas();
         return ResponseEntity.ok(list);
@@ -47,8 +61,14 @@ public class AreasController {
     @PostMapping
     public ResponseEntity<?> crear(@RequestBody CrearAreaRequest body, HttpServletRequest req) {
         AuthUser au = auth(req);
-        if (au == null) return ResponseEntity.status(401).body("No autorizado");
-        if (!au.esProfesorOAdmin()) return forbid();
+
+        if (!autenticado(au)) {
+            return unauthorized();
+        }
+
+        if (!puedeAdministrar(au)) {
+            return forbid();
+        }
 
         try {
             AreaEstudioDto saved = service.crearArea(body != null ? body.getNombre() : null);
@@ -56,15 +76,21 @@ public class AreasController {
         } catch (IllegalArgumentException e) {
             return ResponseEntity.badRequest().body(e.getMessage());
         } catch (DataIntegrityViolationException e) {
-            return ResponseEntity.status(409).body("Área ya existe o no se pudo crear");
+            return ResponseEntity.status(HttpStatus.CONFLICT).body("Área ya existe o no se pudo crear");
         }
     }
 
     @DeleteMapping("/{areaId}")
     public ResponseEntity<?> eliminar(@PathVariable Integer areaId, HttpServletRequest req) {
         AuthUser au = auth(req);
-        if (au == null) return ResponseEntity.status(401).body("No autorizado");
-        if (!au.esProfesorOAdmin()) return forbid();
+
+        if (!autenticado(au)) {
+            return unauthorized();
+        }
+
+        if (!puedeAdministrar(au)) {
+            return forbid();
+        }
 
         try {
             service.eliminarArea(areaId);
@@ -72,15 +98,17 @@ public class AreasController {
         } catch (IllegalArgumentException e) {
             return ResponseEntity.badRequest().body(e.getMessage());
         } catch (DataIntegrityViolationException e) {
-            return ResponseEntity.status(409).body("No se puede eliminar: está en uso");
+            return ResponseEntity.status(HttpStatus.CONFLICT).body("No se puede eliminar: está en uso");
         }
     }
 
     @GetMapping("/{areaId}/especificas")
     public ResponseEntity<?> listarEspecificas(@PathVariable Integer areaId, HttpServletRequest req) {
         AuthUser au = auth(req);
-        if (au == null) return ResponseEntity.status(401).body("No autorizado");
-        if (!au.esProfesorOAdmin()) return forbid();
+
+        if (!autenticado(au)) {
+            return unauthorized();
+        }
 
         try {
             List<AreaEspecificaDto> list = service.listarEspecificas(areaId);
@@ -93,8 +121,14 @@ public class AreasController {
     @PostMapping("/especifica")
     public ResponseEntity<?> crearEspecifica(@RequestBody CrearAreaEspecificaRequest body, HttpServletRequest req) {
         AuthUser au = auth(req);
-        if (au == null) return ResponseEntity.status(401).body("No autorizado");
-        if (!au.esProfesorOAdmin()) return forbid();
+
+        if (!autenticado(au)) {
+            return unauthorized();
+        }
+
+        if (!puedeAdministrar(au)) {
+            return forbid();
+        }
 
         try {
             Integer areaId = body != null ? body.getAreaId() : null;
@@ -104,15 +138,21 @@ public class AreasController {
         } catch (IllegalArgumentException e) {
             return ResponseEntity.badRequest().body(e.getMessage());
         } catch (DataIntegrityViolationException e) {
-            return ResponseEntity.status(409).body("Área específica ya existe o área inválida");
+            return ResponseEntity.status(HttpStatus.CONFLICT).body("Área específica ya existe o área inválida");
         }
     }
 
     @DeleteMapping("/especifica/{espId}")
     public ResponseEntity<?> eliminarEspecifica(@PathVariable Integer espId, HttpServletRequest req) {
         AuthUser au = auth(req);
-        if (au == null) return ResponseEntity.status(401).body("No autorizado");
-        if (!au.esProfesorOAdmin()) return forbid();
+
+        if (!autenticado(au)) {
+            return unauthorized();
+        }
+
+        if (!puedeAdministrar(au)) {
+            return forbid();
+        }
 
         try {
             service.eliminarEspecifica(espId);
@@ -120,7 +160,7 @@ public class AreasController {
         } catch (IllegalArgumentException e) {
             return ResponseEntity.badRequest().body(e.getMessage());
         } catch (DataIntegrityViolationException e) {
-            return ResponseEntity.status(409).body("No se puede eliminar: está en uso");
+            return ResponseEntity.status(HttpStatus.CONFLICT).body("No se puede eliminar: está en uso");
         }
     }
 }

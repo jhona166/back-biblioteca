@@ -53,6 +53,10 @@ public class User {
     @Column(name = "usu_rechazo_motivo", length = 255)
     private String rechazoMotivo;
 
+    @Column(name = "usu_comentario", length = 500)
+    private String comentario;
+
+
     // Constructores
     public User() {
     }
@@ -71,7 +75,9 @@ public class User {
             LocalDateTime verificationExpira,
             Integer aprobadoPor,
             LocalDateTime aprobadoAt,
-            String rechazoMotivo
+            String rechazoMotivo,
+            String comentario
+
     ) {
         this.id = id;
         this.nombre = nombre;
@@ -87,6 +93,7 @@ public class User {
         this.aprobadoPor = aprobadoPor;
         this.aprobadoAt = aprobadoAt;
         this.rechazoMotivo = rechazoMotivo;
+        this.comentario = comentario;
     }
 
     // Getters y Setters
@@ -200,5 +207,13 @@ public class User {
 
     public void setRechazoMotivo(String rechazoMotivo) {
         this.rechazoMotivo = rechazoMotivo;
+    }
+
+    public String getComentario() {
+        return comentario;
+    }
+
+    public void setComentario(String comentario) {
+        this.comentario = comentario;
     }
 }

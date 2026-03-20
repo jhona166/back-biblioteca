@@ -4,6 +4,8 @@ import org.example.dto.RechazoProfesorRequest;
 import org.example.repository.modelo.User;
 import org.example.service.RegistroService;
 import org.springframework.web.bind.annotation.*;
+import org.example.dto.AprobarProfesorRequest;
+
 
 import java.util.List;
 import java.util.Map;
@@ -28,9 +30,9 @@ public class AdminProfesorController {
     @PostMapping("/{id}/aprobar")
     public Map<String, String> aprobarProfesor(
             @PathVariable("id") Integer userId,
-            @RequestParam("adminId") Integer adminId
+            @RequestBody AprobarProfesorRequest request
     ) {
-        registroService.aprobarProfesor(userId, adminId);
+        registroService.aprobarProfesor(userId, request.getAdminId(), request.getComentario());
         return Map.of("mensaje", "Profesor aprobado correctamente.");
     }
 
