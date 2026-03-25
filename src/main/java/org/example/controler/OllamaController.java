@@ -1,5 +1,7 @@
 package org.example.controler;
 
+import com.fasterxml.jackson.databind.JsonNode;
+import com.fasterxml.jackson.databind.ObjectMapper;
 import jakarta.servlet.http.HttpServletRequest;
 import org.example.security.AuthContext;
 import org.example.security.AuthUser;
@@ -15,6 +17,7 @@ import java.util.*;
 public class OllamaController {
 
     private final OllamaService ollamaService;
+    private final ObjectMapper objectMapper = new ObjectMapper();
 
     public OllamaController(OllamaService ollamaService) {
         this.ollamaService = ollamaService;
@@ -44,7 +47,7 @@ public class OllamaController {
 
             return ResponseEntity.ok(Map.of(
                     "preguntas", preguntas,
-                    "textoCrudo", respuesta == null ? "" : respuesta
+                    "raw", respuesta == null ? "" : respuesta
             ));
         } catch (Exception e) {
             e.printStackTrace();
@@ -60,6 +63,7 @@ public class OllamaController {
         String subarea = safe(request.getEspNombre());
         String tema = safe(request.getTema());
         String nivel = safe(request.getNivel());
+        String tipo = safe(request.getTipo());
         Integer cantidad = request.getCantidad() == null ? 5 : request.getCantidad();
 
         return """
@@ -67,17 +71,33 @@ public class OllamaController {
                 Área: %s.
                 Subárea: %s.
                 Dificultad: %s.
+                Tipo: %s.
 
-                Devuelve EXCLUSIVAMENTE un JSON válido con esta estructura:
+                Debes responder ÚNICAMENTE con JSON válido.
+                No agregues texto antes del JSON.
+                No agregues texto después del JSON.
+                No escribas explicaciones.
+                No uses markdown.
+                No uses bloques ```json.
+                No enumeres con 1., 2., 3.
+                No pongas títulos.
+                No pongas comentarios.
+
+                Debes devolver EXACTAMENTE un arreglo JSON con esta estructura:
                 [
                   {
                     "enunciado": "Pregunta 1",
                     "respuesta": "Respuesta 1"
+                  },
+                  {
+                    "enunciado": "Pregunta 2",
+                    "respuesta": "Respuesta 2"
                   }
                 ]
 
-                No agregues explicación adicional fuera del JSON.
-                """.formatted(cantidad, tema, area, subarea, nivel);
+                Todas las preguntas deben ir como objetos separados dentro del arreglo.
+                Todas deben tener "enunciado" y "respuesta".
+                """.formatted(cantidad, tema, area, subarea, nivel, tipo);
     }
 
     private String safe(String s) {
@@ -89,56 +109,77 @@ public class OllamaController {
             return Collections.emptyList();
         }
 
-        String limpio = texto.trim();
+        String limpio = limpiarRespuesta(texto);
 
-        // intento 1: JSON puro
+        // intento 1: arreglo JSON puro
         try {
-            com.fasterxml.jackson.databind.ObjectMapper mapper =
-                    new com.fasterxml.jackson.databind.ObjectMapper();
-
             if (limpio.startsWith("[")) {
-                PreguntaGeneradaDto[] arr = mapper.readValue(limpio, PreguntaGeneradaDto[].class);
-                return Arrays.asList(arr);
+                PreguntaGeneradaDto[] arr = objectMapper.readValue(limpio, PreguntaGeneradaDto[].class);
+                return normalizarLista(Arrays.asList(arr));
             }
+        } catch (Exception ignored) {
+        }
 
+        // intento 2: objeto con propiedad preguntas
+        try {
             if (limpio.startsWith("{")) {
-                com.fasterxml.jackson.databind.JsonNode node = mapper.readTree(limpio);
+                JsonNode node = objectMapper.readTree(limpio);
 
                 if (node.has("preguntas") && node.get("preguntas").isArray()) {
                     List<PreguntaGeneradaDto> lista = new ArrayList<>();
-                    for (com.fasterxml.jackson.databind.JsonNode p : node.get("preguntas")) {
+
+                    for (JsonNode p : node.get("preguntas")) {
                         lista.add(new PreguntaGeneradaDto(
-                                p.path("enunciado").asText(""),
-                                p.path("respuesta").asText("")
+                                leerTextoPregunta(p, "enunciado", "pregunta", "texto"),
+                                leerTextoPregunta(p, "respuesta", "answer", "solucion", "explicacion")
                         ));
                     }
-                    return lista;
+
+                    return normalizarLista(lista);
                 }
             }
         } catch (Exception ignored) {
         }
 
-        // intento 2: extraer bloque JSON si Ollama metió texto antes/después
+        // intento 3: extraer primer bloque [ ... ]
         try {
-            int iniArr = limpio.indexOf('[');
-            int finArr = limpio.lastIndexOf(']');
-            if (iniArr >= 0 && finArr > iniArr) {
-                String bloque = limpio.substring(iniArr, finArr + 1);
-                com.fasterxml.jackson.databind.ObjectMapper mapper =
-                        new com.fasterxml.jackson.databind.ObjectMapper();
-                PreguntaGeneradaDto[] arr = mapper.readValue(bloque, PreguntaGeneradaDto[].class);
-                return Arrays.asList(arr);
+            String bloqueArray = extraerBloqueArray(limpio);
+            if (bloqueArray != null) {
+                PreguntaGeneradaDto[] arr = objectMapper.readValue(bloqueArray, PreguntaGeneradaDto[].class);
+                return normalizarLista(Arrays.asList(arr));
             }
         } catch (Exception ignored) {
         }
 
-        // intento 3: fallback texto plano
+        // intento 4: extraer objetos JSON sueltos { ... } { ... }
+        try {
+            List<String> objetos = extraerObjetosJson(limpio);
+            if (!objetos.isEmpty()) {
+                List<PreguntaGeneradaDto> lista = new ArrayList<>();
+
+                for (String obj : objetos) {
+                    JsonNode p = objectMapper.readTree(obj);
+                    lista.add(new PreguntaGeneradaDto(
+                            leerTextoPregunta(p, "enunciado", "pregunta", "texto"),
+                            leerTextoPregunta(p, "respuesta", "answer", "solucion", "explicacion")
+                    ));
+                }
+
+                return normalizarLista(lista);
+            }
+        } catch (Exception ignored) {
+        }
+
+        // intento 5: texto plano por líneas
         List<PreguntaGeneradaDto> lista = new ArrayList<>();
         String[] bloques = limpio.split("\\n(?=\\d+[\\)\\.\\-]|Pregunta\\s+\\d+:?)");
+
         for (String b : bloques) {
             String enunciado = b.trim()
                     .replaceFirst("^\\d+[\\)\\.\\-]\\s*", "")
-                    .replaceFirst("(?i)^pregunta\\s+\\d+:?\\s*", "");
+                    .replaceFirst("(?i)^pregunta\\s+\\d+:?\\s*", "")
+                    .trim();
+
             if (!enunciado.isBlank()) {
                 lista.add(new PreguntaGeneradaDto(enunciado, ""));
             }
@@ -148,7 +189,122 @@ public class OllamaController {
             lista.add(new PreguntaGeneradaDto(limpio, ""));
         }
 
-        return lista;
+        return normalizarLista(lista);
+    }
+
+    private String limpiarRespuesta(String texto) {
+        String limpio = texto == null ? "" : texto.trim();
+
+        if (limpio.startsWith("```json")) {
+            limpio = limpio.substring(7).trim();
+        }
+
+        if (limpio.startsWith("```")) {
+            limpio = limpio.substring(3).trim();
+        }
+
+        if (limpio.endsWith("```")) {
+            limpio = limpio.substring(0, limpio.length() - 3).trim();
+        }
+
+        limpio = limpio.replaceFirst("^\\s*\\d+\\.\\s*", "");
+
+        return limpio.trim();
+    }
+
+    private String extraerBloqueArray(String texto) {
+        int ini = texto.indexOf('[');
+        int fin = texto.lastIndexOf(']');
+
+        if (ini >= 0 && fin > ini) {
+            return texto.substring(ini, fin + 1).trim();
+        }
+
+        return null;
+    }
+
+    private List<String> extraerObjetosJson(String texto) {
+        List<String> objetos = new ArrayList<>();
+
+        StringBuilder buffer = new StringBuilder();
+        int depth = 0;
+        boolean inString = false;
+        boolean escape = false;
+
+        for (int i = 0; i < texto.length(); i++) {
+            char ch = texto.charAt(i);
+
+            if (escape) {
+                if (depth > 0) buffer.append(ch);
+                escape = false;
+                continue;
+            }
+
+            if (ch == '\\') {
+                if (depth > 0) buffer.append(ch);
+                if (inString) escape = true;
+                continue;
+            }
+
+            if (ch == '"') {
+                if (depth > 0) buffer.append(ch);
+                inString = !inString;
+                continue;
+            }
+
+            if (!inString && ch == '{') {
+                depth++;
+                buffer.append(ch);
+                continue;
+            }
+
+            if (!inString && ch == '}') {
+                if (depth > 0) buffer.append(ch);
+                depth--;
+
+                if (depth == 0 && !buffer.toString().isBlank()) {
+                    objetos.add(buffer.toString());
+                    buffer.setLength(0);
+                }
+                continue;
+            }
+
+            if (depth > 0) {
+                buffer.append(ch);
+            }
+        }
+
+        return objetos;
+    }
+
+    private String leerTextoPregunta(JsonNode node, String... campos) {
+        for (String campo : campos) {
+            JsonNode v = node.get(campo);
+            if (v != null && !v.isNull()) {
+                String texto = v.asText("").trim();
+                if (!texto.isBlank()) {
+                    return texto;
+                }
+            }
+        }
+        return "";
+    }
+
+    private List<PreguntaGeneradaDto> normalizarLista(List<PreguntaGeneradaDto> entrada) {
+        List<PreguntaGeneradaDto> salida = new ArrayList<>();
+
+        for (PreguntaGeneradaDto p : entrada) {
+            if (p == null) continue;
+
+            String enunciado = p.getEnunciado() == null ? "" : p.getEnunciado().trim();
+            String respuesta = p.getRespuesta() == null ? "" : p.getRespuesta().trim();
+
+            if (!enunciado.isBlank()) {
+                salida.add(new PreguntaGeneradaDto(enunciado, respuesta));
+            }
+        }
+
+        return salida;
     }
 
     public static class GenerarPreguntasRequest {
@@ -159,6 +315,7 @@ public class OllamaController {
         private String tema;
         private Integer cantidad;
         private String nivel;
+        private String tipo;
 
         public Integer getAreaId() {
             return areaId;
@@ -214,6 +371,14 @@ public class OllamaController {
 
         public void setNivel(String nivel) {
             this.nivel = nivel;
+        }
+
+        public String getTipo() {
+            return tipo;
+        }
+
+        public void setTipo(String tipo) {
+            this.tipo = tipo;
         }
     }
 

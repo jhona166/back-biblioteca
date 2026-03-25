@@ -1,5 +1,3 @@
-// Ojo pieza fundamental para el sistema de búsqueda
-
 package org.example.repository;
 
 import org.example.repository.modelo.Resource;
@@ -7,12 +5,15 @@ import java.util.List;
 
 public interface IResourcesRepository {
 
-    public void insertar(Resource resource);
-    public void actualizar(Resource resource);
-    public void eliminar(Integer id);
+    void insertar(Resource resource);
+
+    void actualizar(Resource resource);
+
+    void eliminar(Integer id);
+
     Resource buscarPorId(Integer id);
 
-
+    List<Resource> buscarPorIds(List<Integer> ids);
 
     List<Resource> buscarRecursos(String q,
                                   Integer subjectId,

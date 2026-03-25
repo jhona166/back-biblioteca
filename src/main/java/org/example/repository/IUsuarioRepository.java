@@ -20,6 +20,7 @@ public interface IUsuarioRepository {
     boolean existePorCorreo(String correo);
 
     User buscarPorToken(String token);
+    User buscarPorResetToken(String token);
 
     List<User> buscarPorEstadoYRol(String estado, String rol);
 

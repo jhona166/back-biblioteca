@@ -41,10 +41,32 @@ public class Resource {
     @Column(name = "rec_resumen", columnDefinition = "TEXT")
     private String resumen;
 
-    // ✅ clave: el frontend manda urlArchivo / url_archivo / pdfUrl
-    @Column(name = "rec_url_archivo", nullable = false, length = 2048)
-    @JsonAlias({"url_archivo", "urlArchivo", "pdfUrl", "urlArchvio", "url_archvio"})
+    @Column(name = "rec_url_archivo", length = 2048)
+    @JsonAlias({"url_archivo", "urlArchivo", "urlArchvio", "url_archvio"})
     private String urlArchivo;
+
+    @Column(name = "rec_url", columnDefinition = "TEXT")
+    @JsonAlias({"url"})
+    private String url;
+
+    @Column(name = "rec_doi", length = 500)
+    @JsonAlias({"doi"})
+    private String doi;
+
+    @Column(name = "rec_pdf_url", columnDefinition = "TEXT")
+    @JsonAlias({"pdfUrl", "pdf_url", "urlPdf"})
+    private String pdfUrl;
+
+    @Column(name = "rec_landing_page_url", columnDefinition = "TEXT")
+    @JsonAlias({"landingPageUrl", "landing_page_url", "landingUrl"})
+    private String landingPageUrl;
+
+    @Column(name = "rec_openalex_url", columnDefinition = "TEXT")
+    @JsonAlias({"openalexUrl", "openalex_url", "urlOpenAlex"})
+    private String openalexUrl;
+
+    @Column(name = "rec_fuente", length = 50)
+    private String fuente;
 
     @Column(name = "rec_idioma", length = 10)
     private String idioma = "ES";
@@ -56,12 +78,14 @@ public class Resource {
     @Column(name = "rec_created_at", nullable = false)
     private LocalDateTime createdAt;
 
-    public Resource() {}
+    public Resource() {
+    }
 
     public Resource(Integer subjectId, Integer topicId, String titulo, String tipo,
                     String nivel, String autores, Integer anio, String resumen,
-                    String urlArchivo, String idioma, Integer creadorPor) {
-
+                    String urlArchivo, String url, String doi, String pdfUrl,
+                    String landingPageUrl, String openalexUrl, String fuente,
+                    String idioma, Integer creadorPor) {
         this.subjectId = subjectId;
         this.topicId = topicId;
         this.titulo = titulo;
@@ -71,6 +95,12 @@ public class Resource {
         this.anio = anio;
         this.resumen = resumen;
         this.urlArchivo = urlArchivo;
+        this.url = url;
+        this.doi = doi;
+        this.pdfUrl = pdfUrl;
+        this.landingPageUrl = landingPageUrl;
+        this.openalexUrl = openalexUrl;
+        this.fuente = fuente;
         this.idioma = idioma;
         this.creadorPor = creadorPor;
     }
@@ -78,56 +108,177 @@ public class Resource {
     @PrePersist
     public void prePersist() {
         this.createdAt = LocalDateTime.now();
-        // fallback para evitar NOT NULL si llega vacío
-        if (this.urlArchivo == null || this.urlArchivo.isBlank()) {
-            this.urlArchivo = "Sin archivo";
-        }
+
         if (this.titulo == null || this.titulo.isBlank()) {
             this.titulo = "Sin título";
         }
+
         if (this.tipo == null || this.tipo.isBlank()) {
             this.tipo = "PAPER";
         }
+
+        if (this.fuente == null || this.fuente.isBlank()) {
+            this.fuente = "INTERNO";
+        }
+
+        if (this.urlArchivo == null || this.urlArchivo.isBlank()) {
+            this.urlArchivo = "Sin archivo";
+        }
+
+        if (this.idioma == null || this.idioma.isBlank()) {
+            this.idioma = "ES";
+        }
     }
 
-    // ==== GETTERS & SETTERS ====
+    public Integer getId() {
+        return id;
+    }
 
-    public Integer getId() { return id; }
-    public void setId(Integer id) { this.id = id; }
+    public void setId(Integer id) {
+        this.id = id;
+    }
 
-    public Integer getSubjectId() { return subjectId; }
-    public void setSubjectId(Integer subjectId) { this.subjectId = subjectId; }
+    public Integer getSubjectId() {
+        return subjectId;
+    }
 
-    public Integer getTopicId() { return topicId; }
-    public void setTopicId(Integer topicId) { this.topicId = topicId; }
+    public void setSubjectId(Integer subjectId) {
+        this.subjectId = subjectId;
+    }
 
-    public String getTitulo() { return titulo; }
-    public void setTitulo(String titulo) { this.titulo = titulo; }
+    public Integer getTopicId() {
+        return topicId;
+    }
 
-    public String getTipo() { return tipo; }
-    public void setTipo(String tipo) { this.tipo = tipo; }
+    public void setTopicId(Integer topicId) {
+        this.topicId = topicId;
+    }
 
-    public String getNivel() { return nivel; }
-    public void setNivel(String nivel) { this.nivel = nivel; }
+    public String getTitulo() {
+        return titulo;
+    }
 
-    public String getAutores() { return autores; }
-    public void setAutores(String autores) { this.autores = autores; }
+    public void setTitulo(String titulo) {
+        this.titulo = titulo;
+    }
 
-    public Integer getAnio() { return anio; }
-    public void setAnio(Integer anio) { this.anio = anio; }
+    public String getTipo() {
+        return tipo;
+    }
 
-    public String getResumen() { return resumen; }
-    public void setResumen(String resumen) { this.resumen = resumen; }
+    public void setTipo(String tipo) {
+        this.tipo = tipo;
+    }
 
-    public String getUrlArchivo() { return urlArchivo; }
-    public void setUrlArchivo(String urlArchivo) { this.urlArchivo = urlArchivo; }
+    public String getNivel() {
+        return nivel;
+    }
 
-    public String getIdioma() { return idioma; }
-    public void setIdioma(String idioma) { this.idioma = idioma; }
+    public void setNivel(String nivel) {
+        this.nivel = nivel;
+    }
 
-    public Integer getCreadorPor() { return creadorPor; }
-    public void setCreadorPor(Integer creadorPor) { this.creadorPor = creadorPor; }
+    public String getAutores() {
+        return autores;
+    }
 
-    public LocalDateTime getCreatedAt() { return createdAt; }
-    public void setCreatedAt(LocalDateTime createdAt) { this.createdAt = createdAt; }
+    public void setAutores(String autores) {
+        this.autores = autores;
+    }
+
+    public Integer getAnio() {
+        return anio;
+    }
+
+    public void setAnio(Integer anio) {
+        this.anio = anio;
+    }
+
+    public String getResumen() {
+        return resumen;
+    }
+
+    public void setResumen(String resumen) {
+        this.resumen = resumen;
+    }
+
+    public String getUrlArchivo() {
+        return urlArchivo;
+    }
+
+    public void setUrlArchivo(String urlArchivo) {
+        this.urlArchivo = urlArchivo;
+    }
+
+    public String getUrl() {
+        return url;
+    }
+
+    public void setUrl(String url) {
+        this.url = url;
+    }
+
+    public String getDoi() {
+        return doi;
+    }
+
+    public void setDoi(String doi) {
+        this.doi = doi;
+    }
+
+    public String getPdfUrl() {
+        return pdfUrl;
+    }
+
+    public void setPdfUrl(String pdfUrl) {
+        this.pdfUrl = pdfUrl;
+    }
+
+    public String getLandingPageUrl() {
+        return landingPageUrl;
+    }
+
+    public void setLandingPageUrl(String landingPageUrl) {
+        this.landingPageUrl = landingPageUrl;
+    }
+
+    public String getOpenalexUrl() {
+        return openalexUrl;
+    }
+
+    public void setOpenalexUrl(String openalexUrl) {
+        this.openalexUrl = openalexUrl;
+    }
+
+    public String getFuente() {
+        return fuente;
+    }
+
+    public void setFuente(String fuente) {
+        this.fuente = fuente;
+    }
+
+    public String getIdioma() {
+        return idioma;
+    }
+
+    public void setIdioma(String idioma) {
+        this.idioma = idioma;
+    }
+
+    public Integer getCreadorPor() {
+        return creadorPor;
+    }
+
+    public void setCreadorPor(Integer creadorPor) {
+        this.creadorPor = creadorPor;
+    }
+
+    public LocalDateTime getCreatedAt() {
+        return createdAt;
+    }
+
+    public void setCreatedAt(LocalDateTime createdAt) {
+        this.createdAt = createdAt;
+    }
 }

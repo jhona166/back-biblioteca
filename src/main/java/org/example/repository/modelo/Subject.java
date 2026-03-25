@@ -7,15 +7,13 @@ import jakarta.persistence.*;
 public class Subject {
 
     @Id
-    @GeneratedValue(generator = "seq_asignatura", strategy = GenerationType.SEQUENCE)
-    @SequenceGenerator(name = "seq_asignatura", sequenceName = "seq_asignatura", allocationSize = 1)
     @Column(name = "asig_id")
     private Integer id;
 
     @Column(name = "asig_nombre", nullable = false, length = 100)
     private String nombre;
 
-    @Column(name = "asig_nivel")
+    @Column(name = "asig_nivel", nullable = false, length = 30)
     private String nivel;
 
     @Column(name = "asig_descripcion", columnDefinition = "text")
@@ -27,15 +25,7 @@ public class Subject {
     @Column(name = "asig_codigo", nullable = false, length = 20, unique = true)
     private String codigo;
 
-    public Subject() {}
-
-    public Subject(Integer id, String nombre, String nivel, String descripcion, String temasEspeciales, String codigo) {
-        this.id = id;
-        this.nombre = nombre;
-        this.nivel = nivel;
-        this.descripcion = descripcion;
-        this.temasEspeciales = temasEspeciales;
-        this.codigo = codigo;
+    public Subject() {
     }
 
     public Integer getId() {

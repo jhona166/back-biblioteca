@@ -124,6 +124,18 @@ public class UsuarioRepositoryImpl implements IUsuarioRepository {
     }
 
     @Override
+    public User buscarPorResetToken(String token) {
+        TypedQuery<User> query = entityManager.createQuery(
+                "SELECT u FROM User u WHERE u.resetToken = :token",
+                User.class
+        );
+        query.setParameter("token", token);
+
+        List<User> res = query.getResultList();
+        return res.isEmpty() ? null : res.get(0);
+    }
+
+    @Override
     public List<User> buscarPorEstadoYRol(String estado, String rol) {
         TypedQuery<User> query = entityManager.createQuery(
                 "SELECT u FROM User u " +

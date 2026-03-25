@@ -11,8 +11,8 @@ import reactor.util.retry.Retry;
 
 import java.time.Duration;
 import java.util.LinkedHashMap;
-import java.util.List;
 import java.util.Map;
+import java.util.concurrent.TimeoutException;
 
 @Service
 public class OllamaService {
@@ -56,7 +56,7 @@ public class OllamaService {
                         cr.bodyToMono(String.class)
                                 .defaultIfEmpty("")
                                 .flatMap(msg -> reactor.core.publisher.Mono.error(
-                                        new RuntimeException("Ollama error " + cr.statusCode() + ": " + msg)
+                                        new IllegalStateException("Ollama error " + cr.statusCode() + ": " + msg)
                                 )))
                 .bodyToMono(String.class)
                 .timeout(Duration.ofSeconds(20))
@@ -70,7 +70,12 @@ public class OllamaService {
         return out;
     }
 
-    public String generate(String prompt, String model) {
+    public String generate(String prompt, String model) throws TimeoutException {
+        String promptLimpio = prompt == null ? "" : prompt.trim();
+        if (promptLimpio.isBlank()) {
+            throw new IllegalArgumentException("El prompt está vacío.");
+        }
+
         String modelName = (model == null || model.isBlank()) ? defaultModel : model.trim();
 
         Map<String, Object> options = new LinkedHashMap<>();
@@ -80,27 +85,38 @@ public class OllamaService {
 
         Map<String, Object> body = new LinkedHashMap<>();
         body.put("model", modelName);
-        body.put("prompt", prompt);
+        body.put("prompt", promptLimpio);
         body.put("stream", false);
         body.put("keep_alive", keepAlive);
         body.put("options", options);
 
-        String json = ollamaClient.post()
-                .uri("/api/generate")
-                .contentType(MediaType.APPLICATION_JSON)
-                .accept(MediaType.APPLICATION_JSON)
-                .bodyValue(body)
-                .retrieve()
-                .onStatus(HttpStatusCode::isError, cr ->
-                        cr.bodyToMono(String.class)
-                                .defaultIfEmpty("")
-                                .flatMap(msg -> reactor.core.publisher.Mono.error(
-                                        new RuntimeException("Ollama error " + cr.statusCode() + ": " + msg)
-                                )))
-                .bodyToMono(String.class)
-                .timeout(Duration.ofSeconds(timeoutSeconds))
-                .retryWhen(Retry.backoff(1, Duration.ofMillis(500)))
-                .block();
+        String json;
+        try {
+            json = ollamaClient.post()
+                    .uri("/api/generate")
+                    .contentType(MediaType.APPLICATION_JSON)
+                    .accept(MediaType.APPLICATION_JSON)
+                    .bodyValue(body)
+                    .retrieve()
+                    .onStatus(HttpStatusCode::isError, cr ->
+                            cr.bodyToMono(String.class)
+                                    .defaultIfEmpty("")
+                                    .flatMap(msg -> reactor.core.publisher.Mono.error(
+                                            new IllegalStateException("Ollama error " + cr.statusCode() + ": " + msg)
+                                    )))
+                    .bodyToMono(String.class)
+                    .timeout(Duration.ofSeconds(timeoutSeconds))
+                    .retryWhen(Retry.backoff(1, Duration.ofMillis(500)))
+                    .block();
+        } catch (Exception e) {
+            String msg = e.getMessage() == null ? "" : e.getMessage();
+
+            if (msg.toLowerCase().contains("timed out") || msg.toLowerCase().contains("timeout")) {
+                throw new TimeoutException("Ollama excedió el tiempo de espera.");
+            }
+
+            throw new IllegalStateException("No se pudo generar con el modelo '" + modelName + "'. Detalle: " + msg);
+        }
 
         if (json == null || json.isBlank()) {
             return "";
@@ -110,7 +126,7 @@ public class OllamaService {
             JsonNode node = mapper.readTree(json);
             return node.path("response").asText("");
         } catch (Exception e) {
-            return json;
+            throw new IllegalStateException("La respuesta de Ollama no se pudo interpretar: " + e.getMessage());
         }
     }
 }

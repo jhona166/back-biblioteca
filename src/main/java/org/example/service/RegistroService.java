@@ -4,6 +4,7 @@ import org.example.dto.RegistroRequest;
 import org.example.repository.IUsuarioRepository;
 import org.example.repository.modelo.User;
 import org.example.util.PasswordStrengthValidator;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 
@@ -17,6 +18,12 @@ public class RegistroService {
     private final IUsuarioRepository usuarioRepository;
     private final PasswordEncoder passwordEncoder;
     private final EmailService emailService;
+
+    @Value("${app.public.base-url:http://localhost:4173}")
+    private String publicBaseUrl;
+
+    @Value("${app.backend.base-url:http://localhost:8080}")
+    private String backendBaseUrl;
 
     public RegistroService(
             IUsuarioRepository usuarioRepository,
@@ -78,14 +85,17 @@ public class RegistroService {
         u.setAprobadoAt(null);
         u.setRechazoMotivo(null);
         u.setComentario(null);
+        u.setResetToken(null);
+        u.setResetExpira(null);
+
         usuarioRepository.insertar(u);
 
-        String link = "http://localhost:8080/api/auth/verificar-email?token=" + token;
+        String link = construirLinkVerificacion(token);
 
         enviarCorreoSeguro(
                 u.getCorreo(),
                 "Verifica tu cuenta",
-                "Hola " + u.getNombre() + " Le damos la bienvenida a la Librería Digital de Ingeniería en Materiales.\n\n"
+                "Hola " + u.getNombre() + ". Le damos la bienvenida a la Librería Digital de Ingeniería en Materiales.\n\n"
                         + "Haz clic en el siguiente enlace para verificar tu correo:\n"
                         + link
         );
@@ -126,6 +136,63 @@ public class RegistroService {
         usuarioRepository.actualizar(u);
 
         return "Correo verificado correctamente. Tu cuenta ya está activa.";
+    }
+
+    public void solicitarRecuperacion(String correo) {
+        if (correo == null || correo.trim().isEmpty()) {
+            throw new IllegalArgumentException("El correo es obligatorio.");
+        }
+
+        User u = usuarioRepository.buscarPorCorreo(correo.trim().toLowerCase());
+
+        // No revelar si existe o no
+        if (u == null) {
+            return;
+        }
+
+        String token = UUID.randomUUID().toString();
+        u.setResetToken(token);
+        u.setResetExpira(LocalDateTime.now().plusHours(1));
+        usuarioRepository.actualizar(u);
+
+        String link = construirLinkRecuperacion(token);
+
+        enviarCorreoSeguro(
+                u.getCorreo(),
+                "Recuperación de contraseña",
+                "Hola " + u.getNombre() + ",\n\n"
+                        + "Haz clic en el siguiente enlace para restablecer tu contraseña:\n"
+                        + link + "\n\n"
+                        + "Este enlace expira en 1 hora."
+        );
+    }
+
+    public void restablecerContrasenia(String token, String nuevaContrasenia) {
+        if (token == null || token.trim().isEmpty()) {
+            throw new IllegalArgumentException("El token es obligatorio.");
+        }
+
+        if (nuevaContrasenia == null || nuevaContrasenia.trim().isEmpty()) {
+            throw new IllegalArgumentException("La nueva contraseña es obligatoria.");
+        }
+
+        PasswordStrengthValidator.validar(nuevaContrasenia);
+
+        User u = usuarioRepository.buscarPorResetToken(token.trim());
+
+        if (u == null) {
+            throw new IllegalArgumentException("Token inválido.");
+        }
+
+        if (u.getResetExpira() == null || LocalDateTime.now().isAfter(u.getResetExpira())) {
+            throw new IllegalArgumentException("El token ha expirado.");
+        }
+
+        u.setContrasenia(passwordEncoder.encode(nuevaContrasenia.trim()));
+        u.setResetToken(null);
+        u.setResetExpira(null);
+
+        usuarioRepository.actualizar(u);
     }
 
     public List<User> listarProfesoresPendientes() {
@@ -174,6 +241,26 @@ public class RegistroService {
                 "Hola " + u.getNombre() + ",\n\nTu solicitud fue rechazada."
                         + (motivo != null && !motivo.isBlank() ? "\nMotivo: " + motivo : "")
         );
+    }
+
+    private String construirLinkVerificacion(String token) {
+        String base = backendBaseUrl != null ? backendBaseUrl.trim() : "http://localhost:8080";
+
+        if (base.endsWith("/")) {
+            base = base.substring(0, base.length() - 1);
+        }
+
+        return base + "/api/auth/verificar-email?token=" + token;
+    }
+
+    private String construirLinkRecuperacion(String token) {
+        String base = publicBaseUrl != null ? publicBaseUrl.trim() : "http://localhost:4173";
+
+        if (base.endsWith("/")) {
+            base = base.substring(0, base.length() - 1);
+        }
+
+        return base + "/recuperar-contrasena?token=" + token;
     }
 
     private void enviarCorreoSeguro(String destino, String asunto, String cuerpo) {

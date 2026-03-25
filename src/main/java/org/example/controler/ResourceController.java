@@ -14,7 +14,6 @@ import java.util.List;
 
 @RestController
 @RequestMapping("/api/recursos")
-
 public class ResourceController {
 
     private final IResourceService resourceService;
@@ -26,62 +25,38 @@ public class ResourceController {
                 .configure(DeserializationFeature.FAIL_ON_UNKNOWN_PROPERTIES, false);
     }
 
-    // =========================
-    // GUARDAR RECURSO (OpenAlex / Interno)
-    // POST /api/recursos
-    // =========================
     @PostMapping(consumes = MediaType.APPLICATION_JSON_VALUE, produces = MediaType.APPLICATION_JSON_VALUE)
     public Resource guardar(@RequestBody JsonNode payload) {
 
         if (payload != null && payload.isObject()) {
             ObjectNode obj = (ObjectNode) payload;
 
-            // openAlexRaw: objeto -> string JSON
             if (obj.has("openAlexRaw") && obj.get("openAlexRaw").isContainerNode()) {
                 obj.put("openAlexRaw", obj.get("openAlexRaw").toString());
             }
 
-            // compatibilidad: url_archivo -> urlArchivo
             if (!obj.has("urlArchivo") && obj.has("url_archivo")) {
                 obj.put("urlArchivo", obj.get("url_archivo").asText());
             }
 
-            // compatibilidad: pdfUrl -> urlArchivo
-            if (!obj.has("urlArchivo") && obj.has("pdfUrl")) {
-                obj.put("urlArchivo", obj.get("pdfUrl").asText());
-            }
+            // Importante: NO volver a mapear pdfUrl a urlArchivo
         }
 
         Resource recurso = mapper.convertValue(payload, Resource.class);
         return resourceService.guardar(recurso);
     }
 
-    // =========================
-    //  OBTENER POR ID
-    // GET /api/recursos/{id}
-    // =========================
     @GetMapping(value = "/{id}", produces = MediaType.APPLICATION_JSON_VALUE)
     public Resource obtenerPorId(@PathVariable Integer id) {
-        // aquí NO hay Optional; tu service devuelve Resource
-        // si no existe, tu repo debe retornar null
         return resourceService.buscarPorId(id);
     }
 
-    // =========================
-    //  (OPCIONAL) OBTENER VARIOS POR IDS
-    // POST /api/recursos/batch
-    // Body: [1,2,3]
-    // =========================
     @PostMapping(value = "/batch", consumes = MediaType.APPLICATION_JSON_VALUE, produces = MediaType.APPLICATION_JSON_VALUE)
     public List<Resource> obtenerPorIds(@RequestBody List<Integer> ids) {
         if (ids == null || ids.isEmpty()) return Collections.emptyList();
-        return resourceService.buscarPorIds(ids); // requiere implementación real si lo vas a usar
+        return resourceService.buscarPorIds(ids);
     }
 
-    // =========================
-    // BUSCADOR GENERAL CON FILTROS OPCIONALES
-    // /api/recursos/buscar?q=corrosion
-    // =========================
     @GetMapping("/buscar")
     public List<Resource> buscarRecursos(
             @RequestParam(required = false) String q,
@@ -93,10 +68,6 @@ public class ResourceController {
         return resourceService.buscarRecursos(q, subjectId, topicId, nivel, tipo);
     }
 
-    // =========================
-    // RECURSOS POPULARES
-    // /api/recursos/populares?subjectId=1&nivel=INTERMEDIO
-    // =========================
     @GetMapping("/populares")
     public List<Resource> buscarRecursosPopulares(
             @RequestParam(required = false) Integer subjectId,

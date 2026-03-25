@@ -55,6 +55,12 @@ public class User {
     @Column(name = "usu_comentario", length = 500)
     private String comentario;
 
+    @Column(name = "usu_reset_token", length = 255)
+    private String resetToken;
+
+    @Column(name = "usu_reset_expira")
+    private LocalDateTime resetExpira;
+
     public User() {
     }
 
@@ -73,7 +79,9 @@ public class User {
             Integer aprobadoPor,
             LocalDateTime aprobadoAt,
             String rechazoMotivo,
-            String comentario
+            String comentario,
+            String resetToken,
+            LocalDateTime resetExpira
     ) {
         this.id = id;
         this.nombre = nombre;
@@ -90,6 +98,8 @@ public class User {
         this.aprobadoAt = aprobadoAt;
         this.rechazoMotivo = rechazoMotivo;
         this.comentario = comentario;
+        this.resetToken = resetToken;
+        this.resetExpira = resetExpira;
     }
 
     public Integer getId() {
@@ -210,5 +220,21 @@ public class User {
 
     public void setComentario(String comentario) {
         this.comentario = comentario;
+    }
+
+    public String getResetToken() {
+        return resetToken;
+    }
+
+    public void setResetToken(String resetToken) {
+        this.resetToken = resetToken;
+    }
+
+    public LocalDateTime getResetExpira() {
+        return resetExpira;
+    }
+
+    public void setResetExpira(LocalDateTime resetExpira) {
+        this.resetExpira = resetExpira;
     }
 }

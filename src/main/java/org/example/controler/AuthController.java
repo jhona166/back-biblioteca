@@ -2,6 +2,8 @@ package org.example.controler;
 
 import jakarta.validation.Valid;
 import org.example.dto.RegistroRequest;
+import org.example.dto.RestablecerContraseniaRequest;
+import org.example.dto.SolicitarRecuperacionRequest;
 import org.example.service.RegistroService;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
@@ -43,6 +45,45 @@ public class AuthController {
             return ResponseEntity.ok(mensaje);
         } catch (IllegalArgumentException e) {
             return ResponseEntity.badRequest().body(e.getMessage());
+        }
+    }
+
+    @PostMapping("/recuperar-contrasena")
+    public ResponseEntity<?> solicitarRecuperacion(@RequestBody SolicitarRecuperacionRequest request) {
+        try {
+            registroService.solicitarRecuperacion(request.getCorreo());
+            return ResponseEntity.ok(Map.of(
+                    "mensaje", "Si el correo existe, se envió un enlace para recuperar la contraseña."
+            ));
+        } catch (IllegalArgumentException e) {
+            return ResponseEntity.badRequest().body(Map.of(
+                    "mensaje", e.getMessage()
+            ));
+        } catch (Exception e) {
+            return ResponseEntity.internalServerError().body(Map.of(
+                    "mensaje", "No se pudo procesar la recuperación de contraseña."
+            ));
+        }
+    }
+
+    @PostMapping("/restablecer-contrasena")
+    public ResponseEntity<?> restablecerContrasenia(@RequestBody RestablecerContraseniaRequest request) {
+        try {
+            registroService.restablecerContrasenia(
+                    request.getToken(),
+                    request.getNuevaContrasenia()
+            );
+            return ResponseEntity.ok(Map.of(
+                    "mensaje", "La contraseña se actualizó correctamente."
+            ));
+        } catch (IllegalArgumentException e) {
+            return ResponseEntity.badRequest().body(Map.of(
+                    "mensaje", e.getMessage()
+            ));
+        } catch (Exception e) {
+            return ResponseEntity.internalServerError().body(Map.of(
+                    "mensaje", "No se pudo restablecer la contraseña."
+            ));
         }
     }
 }

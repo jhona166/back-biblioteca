@@ -16,19 +16,20 @@ public class SubjectRepositoryImpl implements ISubjectRepository {
     @PersistenceContext
     private EntityManager entityManager;
 
-
-    // =====================
-    // CRUD
-    // =====================
-
     @Override
     public void insertar(Subject subject) {
+        if (subject.getId() == null) {
+            subject.setId(obtenerSiguienteIdManual());
+        }
+
         entityManager.persist(subject);
+        entityManager.flush();
     }
 
     @Override
     public void actualizar(Subject subject) {
         entityManager.merge(subject);
+        entityManager.flush();
     }
 
     @Override
@@ -36,6 +37,7 @@ public class SubjectRepositoryImpl implements ISubjectRepository {
         Subject s = this.buscarPorId(id);
         if (s != null) {
             entityManager.remove(s);
+            entityManager.flush();
         }
     }
 
@@ -47,17 +49,16 @@ public class SubjectRepositoryImpl implements ISubjectRepository {
     @Override
     public List<Subject> buscarTodos() {
         TypedQuery<Subject> query = entityManager.createQuery(
-                "SELECT s FROM Subject s ORDER BY s.nombre",
+                "SELECT s FROM Subject s ORDER BY s.nivel, s.nombre",
                 Subject.class
         );
         return query.getResultList();
     }
 
-
     @Override
     public List<Subject> buscarPorNombre(String nombre) {
         TypedQuery<Subject> query = entityManager.createQuery(
-                "SELECT s FROM Subject s WHERE LOWER(s.nombre) LIKE LOWER(:dato)",
+                "SELECT s FROM Subject s WHERE LOWER(s.nombre) LIKE LOWER(:dato) ORDER BY s.nivel, s.nombre",
                 Subject.class
         );
         query.setParameter("dato", "%" + nombre + "%");
@@ -67,7 +68,7 @@ public class SubjectRepositoryImpl implements ISubjectRepository {
     @Override
     public Subject buscarPorAsignatura(String codigo) {
         TypedQuery<Subject> query = entityManager.createQuery(
-                "SELECT s FROM Subject s WHERE s.codigo = :codigo",
+                "SELECT s FROM Subject s WHERE UPPER(s.codigo) = UPPER(:codigo)",
                 Subject.class
         );
         query.setParameter("codigo", codigo);
@@ -76,5 +77,13 @@ public class SubjectRepositoryImpl implements ISubjectRepository {
         return resultados.isEmpty() ? null : resultados.get(0);
     }
 
+    @Override
+    public Integer obtenerSiguienteIdManual() {
+        Integer maxId = entityManager.createQuery(
+                "SELECT COALESCE(MAX(s.id), 0) FROM Subject s",
+                Integer.class
+        ).getSingleResult();
 
+        return maxId + 1;
+    }
 }
