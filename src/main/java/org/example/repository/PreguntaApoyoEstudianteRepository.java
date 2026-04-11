@@ -8,4 +8,6 @@ import java.util.List;
 public interface PreguntaApoyoEstudianteRepository extends JpaRepository<PreguntaApoyoEstudiante, Integer> {
 
     List<PreguntaApoyoEstudiante> findByUsuarioIdOrderByFechaCreacionDesc(Integer usuarioId);
+
+    void deleteByUsuarioId(Integer usuarioId);
 }

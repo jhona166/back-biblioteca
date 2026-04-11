@@ -267,4 +267,14 @@ public class UserResourceRepositoryImpl implements IUserResourceRepository {
                 .setParameter("tipo", tipo)
                 .executeUpdate();
     }
+
+
+    @Override
+    public void deleteByUsuarioId(Integer usuarioId) {
+        em.createQuery(
+                        "DELETE FROM UserResource ur WHERE ur.usuarioId = :usuarioId"
+                )
+                .setParameter("usuarioId", usuarioId)
+                .executeUpdate();
+    }
 }

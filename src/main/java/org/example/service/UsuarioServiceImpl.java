@@ -1,9 +1,14 @@
 package org.example.service;
 
+import org.example.repository.IHistoryRepository;
+import org.example.repository.ITraceRepository;
+import org.example.repository.IUserResourceRepository;
 import org.example.repository.IUsuarioRepository;
+import org.example.repository.PreguntaApoyoEstudianteRepository;
 import org.example.repository.modelo.User;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 import java.util.List;
 
@@ -12,11 +17,23 @@ public class UsuarioServiceImpl implements IUsuarioService {
 
     private final IUsuarioRepository usuarioRepository;
     private final PasswordEncoder passwordEncoder;
+    private final ITraceRepository traceRepository;
+    private final IHistoryRepository historyRepository;
+    private final IUserResourceRepository userResourceRepository;
+    private final PreguntaApoyoEstudianteRepository preguntaApoyoEstudianteRepository;
 
     public UsuarioServiceImpl(IUsuarioRepository usuarioRepository,
-                              PasswordEncoder passwordEncoder) {
+                              PasswordEncoder passwordEncoder,
+                              ITraceRepository traceRepository,
+                              IHistoryRepository historyRepository,
+                              IUserResourceRepository userResourceRepository,
+                              PreguntaApoyoEstudianteRepository preguntaApoyoEstudianteRepository) {
         this.usuarioRepository = usuarioRepository;
         this.passwordEncoder = passwordEncoder;
+        this.traceRepository = traceRepository;
+        this.historyRepository = historyRepository;
+        this.userResourceRepository = userResourceRepository;
+        this.preguntaApoyoEstudianteRepository = preguntaApoyoEstudianteRepository;
     }
 
     @Override
@@ -68,7 +85,21 @@ public class UsuarioServiceImpl implements IUsuarioService {
     }
 
     @Override
+    @Transactional
     public void eliminar(Integer id) {
+        User existente = usuarioRepository.buscarPorId(id);
+
+        if (existente == null) {
+            throw new IllegalArgumentException("No existe el usuario con id: " + id);
+        }
+
+        // Borrar dependencias primero
+        traceRepository.deleteByUsuarioId(id);
+        historyRepository.deleteByUsuarioId(id);
+        userResourceRepository.deleteByUsuarioId(id);
+        preguntaApoyoEstudianteRepository.deleteByUsuarioId(id);
+
+        // Finalmente borrar usuario
         usuarioRepository.eliminar(id);
     }
 

@@ -73,10 +73,6 @@ public class HistoryRepositoryImpl implements IHistoryRepository {
                 .getSingleResult();
     }
 
-    // =========================
-    // ✅ NUEVO: agregados RL
-    // =========================
-
     @Override
     public List<Object[]> aggInternosUsuario(Integer usuarioId, int limit) {
         return em.createQuery(
@@ -135,13 +131,6 @@ public class HistoryRepositoryImpl implements IHistoryRepository {
                 .getResultList();
     }
 
-
-
-    //Cuando el usuario abre:
-    //1 vez reward 2
-    //2 vez reward 4
-    //3 vez reward 5
-
     @Override
     public Long contarPorUsuarioYUrl(Integer usuarioId, String url) {
         return em.createQuery(
@@ -153,4 +142,10 @@ public class HistoryRepositoryImpl implements IHistoryRepository {
                 .getSingleResult();
     }
 
+    @Override
+    public void deleteByUsuarioId(Integer usuarioId) {
+        em.createQuery("DELETE FROM History h WHERE h.usuarioId = :u")
+                .setParameter("u", usuarioId)
+                .executeUpdate();
+    }
 }

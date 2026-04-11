@@ -13,4 +13,5 @@ public interface ITraceRepository {
 
     List<TraceResumenDto> listarResumenPorRol(String rol);
 
+    void deleteByUsuarioId(Integer usuId);
 }

@@ -67,7 +67,6 @@ public class TraceRepositoryImpl implements ITraceRepository {
 
     @Override
     public List<TraceResumenDto> listarResumenPorRol(String rol) {
-        // ✅ Ajusta nombres de columnas si en tu BD están distintos
         String sql = """
             SELECT
               u.usu_id,
@@ -96,5 +95,11 @@ public class TraceRepositoryImpl implements ITraceRepository {
             dto.setLastSeenAt(l2 != null ? l2.toLocalDateTime() : null);
             return dto;
         }, rol);
+    }
+
+    @Override
+    public void deleteByUsuarioId(Integer usuId) {
+        String sql = "DELETE FROM usuario_trace WHERE usu_id = ?";
+        jdbcTemplate.update(sql, usuId);
     }
 }
