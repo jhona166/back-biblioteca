@@ -44,7 +44,9 @@ public class RegistroService {
             throw new IllegalArgumentException("El correo es obligatorio.");
         }
 
-        if (usuarioRepository.existePorCorreo(req.getCorreo().trim().toLowerCase())) {
+        String correo = req.getCorreo().trim().toLowerCase();
+
+        if (usuarioRepository.existePorCorreo(correo)) {
             throw new IllegalArgumentException("El correo ya está registrado.");
         }
 
@@ -67,7 +69,7 @@ public class RegistroService {
         User u = new User();
         u.setNombre(req.getNombre().trim());
         u.setApellido(req.getApellido().trim());
-        u.setCorreo(req.getCorreo().trim().toLowerCase());
+        u.setCorreo(correo);
         u.setContrasenia(passwordEncoder.encode(req.getPassword()));
         u.setRol(req.getRol().trim().toUpperCase());
 
@@ -92,7 +94,7 @@ public class RegistroService {
 
         String link = construirLinkVerificacion(token);
 
-        enviarCorreoSeguro(
+        emailService.enviarCorreo(
                 u.getCorreo(),
                 "Verifica tu cuenta",
                 "Hola " + u.getNombre() + ". Le damos la bienvenida a la Librería Digital de Ingeniería en Materiales.\n\n"
@@ -102,7 +104,11 @@ public class RegistroService {
     }
 
     public String verificarCorreo(String token) {
-        User u = usuarioRepository.buscarPorToken(token);
+        if (token == null || token.trim().isEmpty()) {
+            throw new IllegalArgumentException("El token es obligatorio.");
+        }
+
+        User u = usuarioRepository.buscarPorToken(token.trim());
 
         if (u == null) {
             throw new IllegalArgumentException("Token inválido.");
@@ -116,13 +122,13 @@ public class RegistroService {
         u.setVerificationToken(null);
         u.setVerificationExpira(null);
 
-        String rol = u.getRol() != null ? u.getRol().trim().toUpperCase() : "";
+        String rol = normalizar(u.getRol());
 
         if ("PROFESOR".equals(rol) || "DOCENTE".equals(rol)) {
             u.setEstado("PENDIENTE_APROBACION");
             usuarioRepository.actualizar(u);
 
-            enviarCorreoSeguro(
+            emailService.enviarCorreo(
                     "libreriadigitalim@gmail.com",
                     "Aprobación pendiente de profesor",
                     "El usuario " + u.getNombre() + " " + u.getApellido()
@@ -143,9 +149,9 @@ public class RegistroService {
             throw new IllegalArgumentException("El correo es obligatorio.");
         }
 
-        User u = usuarioRepository.buscarPorCorreo(correo.trim().toLowerCase());
+        String correoNormalizado = correo.trim().toLowerCase();
+        User u = usuarioRepository.buscarPorCorreo(correoNormalizado);
 
-        // No revelar si existe o no
         if (u == null) {
             return;
         }
@@ -157,10 +163,10 @@ public class RegistroService {
 
         String link = construirLinkRecuperacion(token);
 
-        enviarCorreoSeguro(
+        emailService.enviarCorreo(
                 u.getCorreo(),
                 "Recuperación de contraseña",
-                "Hola " + u.getNombre() + ",\n\n"
+                "Hola " + (u.getNombre() != null ? u.getNombre() : "") + ",\n\n"
                         + "Haz clic en el siguiente enlace para restablecer tu contraseña:\n"
                         + link + "\n\n"
                         + "Este enlace expira en 1 hora."
@@ -214,7 +220,7 @@ public class RegistroService {
 
         usuarioRepository.actualizar(u);
 
-        enviarCorreoSeguro(
+        emailService.enviarCorreo(
                 u.getCorreo(),
                 "Cuenta aprobada",
                 "Hola " + u.getNombre() + ",\n\nTu cuenta de profesor ha sido aprobada correctamente."
@@ -231,11 +237,11 @@ public class RegistroService {
         u.setEstado("RECHAZADO");
         u.setAprobadoPor(adminId);
         u.setAprobadoAt(LocalDateTime.now());
-        u.setRechazoMotivo(motivo);
+        u.setRechazoMotivo(motivo != null && !motivo.isBlank() ? motivo.trim() : null);
 
         usuarioRepository.actualizar(u);
 
-        enviarCorreoSeguro(
+        emailService.enviarCorreo(
                 u.getCorreo(),
                 "Solicitud rechazada",
                 "Hola " + u.getNombre() + ",\n\nTu solicitud fue rechazada."
@@ -263,13 +269,7 @@ public class RegistroService {
         return base + "/recuperar-contrasena?token=" + token;
     }
 
-    private void enviarCorreoSeguro(String destino, String asunto, String cuerpo) {
-        try {
-            emailService.enviarCorreo(destino, asunto, cuerpo);
-            System.out.println("Correo enviado correctamente a: " + destino);
-        } catch (Exception e) {
-            System.err.println("No se pudo enviar el correo a: " + destino);
-            e.printStackTrace();
-        }
+    private String normalizar(String valor) {
+        return valor == null ? "" : valor.trim().toUpperCase();
     }
 }

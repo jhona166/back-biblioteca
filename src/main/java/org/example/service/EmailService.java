@@ -18,9 +18,13 @@ public class EmailService {
     }
 
     public void enviarCorreo(String destino, String asunto, String cuerpo) {
+        if (destino == null || destino.trim().isEmpty()) {
+            throw new IllegalArgumentException("El correo de destino es obligatorio.");
+        }
+
         SimpleMailMessage msg = new SimpleMailMessage();
         msg.setFrom(remitente);
-        msg.setTo(destino);
+        msg.setTo(destino.trim());
         msg.setSubject(asunto);
         msg.setText(cuerpo);
         mailSender.send(msg);
